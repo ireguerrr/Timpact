@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  compras.fxml · Pantalla Compras (historial).
+  Estructura: cabecera · resumen · barra de herramientas · filtros por categoría ·
+              tabla + formulario (o estado vacío si aún no hay compras)
+-->
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.Group?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.Tooltip?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Rectangle?>
+<?import javafx.scene.shape.SVGPath?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.timpact.controller.ComprasController" styleClass="pantalla">
+
+   <!-- Cabecera -->
+   <VBox styleClass="cabecera">
+      <Label text="Historial de compras" styleClass="titulo-pagina"/>
+      <Label text="Todo lo que has comprado, en euros y en horas." styleClass="subtitulo" wrapText="true" minHeight="-Infinity"/>
+   </VBox>
+
+   <!-- Banners de la página: ComprasController los pasa a la bandeja de avisos (util.BandejaAvisos),
+        justo debajo del subtítulo. Aquí solo se definen.
+        «¿Valió la pena?»: la compra sin valorar más antigua de entre 7 y 30 días (ComprasController).
+        Una sola a la vez, en una caja discreta y nunca en una ventana emergente -->
+   <HBox fx:id="cajaValorar" styleClass="caja-info, caja-valorar">
+      <Label fx:id="lblValorar" styleClass="frase-intencion, tono-marca" wrapText="true" minHeight="-Infinity"
+             HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+      <Button fx:id="btnVolveriaSi" text="Sí" onAction="#onVolveriaSi" styleClass="boton" minWidth="-Infinity"/>
+      <Button fx:id="btnVolveriaNo" text="No" onAction="#onVolveriaNo" styleClass="boton" minWidth="-Infinity"/>
+      <Button fx:id="btnAhoraNo" text="Ahora no" onAction="#onAhoraNo" styleClass="enlace" minWidth="-Infinity"/>
+   </HBox>
+
+   <!-- Con 3 compras o más sin valorar, un aviso para valorarlas, con el mismo aspecto
+        (AvisoComprasService). Nunca a la vez que la pregunta de arriba, que va primero -->
+   <HBox fx:id="cajaAviso" styleClass="caja-info, caja-valorar">
+      <Label fx:id="lblAviso" styleClass="frase-intencion, tono-marca" wrapText="true" minHeight="-Infinity"
+             HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+      <Button fx:id="btnAviso" text="Valorar ahora" onAction="#onAvisoAccion" styleClass="boton" minWidth="-Infinity"/>
+      <Button fx:id="btnAvisoLuego" text="Ahora no" onAction="#onAvisoLuego" styleClass="enlace" minWidth="-Infinity"/>
+   </HBox>
+
+   <!-- Estado vacío: todavía no hay ninguna compra -->
+   <VBox fx:id="panelVacio" styleClass="tarjeta, vacio">
+      <Label text="Aún no has registrado compras" styleClass="titulo-seccion"/>
+      <Label text="Aquí verás lo que compres, en euros y en horas de trabajo. Puedes calcularlo en la Calculadora o añadir una compra que ya hayas hecho."
+             styleClass="explicacion" wrapText="true" minHeight="-Infinity"/>
+      <HBox styleClass="fila-botones">
+         <VBox.margin><Insets top="8"/></VBox.margin>
+         <Button text="+ Añadir compra" onAction="#onNueva" styleClass="boton, boton-primario">
+            <tooltip><Tooltip text="Añadir compra (Ctrl+N)"/></tooltip>
+         </Button>
+         <Button text="Ir a la Calculadora" onAction="#onIrCalculadora" styleClass="boton"/>
+      </HBox>
+   </VBox>
+
+   <!-- Contenido con compras -->
+   <VBox fx:id="panelContenido" styleClass="grupo" VBox.vgrow="ALWAYS">
+
+      <!-- Resumen de TODO el historial (no depende de la búsqueda ni del filtro), en una tarjeta:
+           cuatro cifras del mismo tamaño con su nombre debajo, todas en el color de texto: son del mismo
+           tipo, así que el color no distinguiría nada. Las equivalencias y los euros del mes son apoyo: en gris. Las horas en
+           «h min» y, si pasan de una jornada, su equivalencia en la explicación -->
+      <!-- FlowPane: con cifras muy largas (RN-05: hasta 100 millones de euros) las que no caben bajan a
+           una segunda fila en vez de cortarse; la línea entre cifras es el borde izquierdo de cada una.
+           Las cuatro tienen la misma forma: la cifra y UNA línea de apoyo (sin partir), alineadas arriba,
+           así las cifras quedan en la misma línea base y las líneas de apoyo, a la misma altura -->
+      <FlowPane fx:id="resumenCompras" styleClass="tarjeta, resumen-franja, resumen-flujo" rowValignment="TOP">
+         <VBox styleClass="resumen-dato">
+            <Label fx:id="lblNumCompras" styleClass="dato" minWidth="-Infinity"/>
+            <Label fx:id="lblNumComprasTexto" styleClass="ayuda, apoyo-resumen" minWidth="-Infinity"/>
+         </VBox>
+         <VBox styleClass="resumen-dato, con-separador">
+            <Label fx:id="lblHorasTotal" styleClass="dato" minWidth="-Infinity"/>
+            <Label fx:id="lblHorasTotalTexto" styleClass="ayuda, apoyo-resumen" minWidth="-Infinity"/>
+         </VBox>
+         <VBox styleClass="resumen-dato, con-separador">
+            <Label fx:id="lblEurosTotal" styleClass="dato" minWidth="-Infinity"/>
+            <Label text="gastados en total" styleClass="ayuda, apoyo-resumen" minWidth="-Infinity"/>
+         </VBox>
+         <VBox styleClass="resumen-dato, con-separador">
+            <Label fx:id="lblHorasMes" styleClass="dato" minWidth="-Infinity"/>
+            <!-- «de trabajo este mes · 59,90 €»; si las cuatro no caben en una fila, «este mes · 59,90 €» -->
+            <Label fx:id="lblHorasMesTexto" styleClass="ayuda, apoyo-resumen" minWidth="-Infinity"/>
+         </VBox>
+      </FlowPane>
+
+      <!-- Barra de herramientas -->
+      <HBox styleClass="barra-herramientas">
+         <!-- SOMETIMES: si falta sitio, se estrecha el buscador y no los botones -->
+         <HBox styleClass="buscador" HBox.hgrow="SOMETIMES">
+            <Group><Rectangle width="15" height="15" fill="TRANSPARENT"/>
+               <SVGPath styleClass="icono, icono-15" content="M2.5 6.88a4.38 4.38 0 1 0 8.75 0a4.38 4.38 0 1 0-8.75 0M12.5 12.5l-2.5-2.5"/></Group>
+            <TextField fx:id="txtBuscar" promptText="Buscar producto (Ctrl+F)" HBox.hgrow="ALWAYS"/>
+         </HBox>
+         <Region HBox.hgrow="ALWAYS"/>
+         <!-- minWidth -Infinity: los botones miden siempre lo que su texto (se estrecha el buscador) -->
+         <Button text="Limpiar filtros" onAction="#onLimpiarFiltros" styleClass="boton" minWidth="-Infinity"/>
+         <Button text="Exportar CSV" onAction="#onExportarCsv" styleClass="boton" minWidth="-Infinity"/>
+         <!-- La acción principal de la zona: la única azul rellena; separada de las secundarias -->
+         <Button fx:id="btnAnadir" text="+ Añadir compra" onAction="#onNueva" styleClass="boton, boton-primario" minWidth="-Infinity">
+            <HBox.margin><Insets left="8"/></HBox.margin>
+            <tooltip><Tooltip text="Añadir compra (Ctrl+N)"/></tooltip>
+         </Button>
+      </HBox>
+
+      <!-- Filtros por categoría (los chips se crean desde el controlador): una sola fila; las que no
+           caben van en el menú «Más», y la elegida se ve siempre -->
+      <FlowPane fx:id="filtros" styleClass="filtros"/>
+
+      <!-- Tabla + formulario. La tabla mide lo que sus filas (hasta Tablas.MAX_FILAS_TABLA) y,
+           justo debajo de la última, va la fila de totales. Tarjeta y formulario se quedan a su
+           tamaño (maxHeight = USE_PREF_SIZE): sin huecos vacíos.
+           Si la ventana es estrecha, el formulario baja debajo de la tabla (ComprasController). -->
+      <HBox fx:id="filaTabla" styleClass="fila-tabla">
+         <VBox styleClass="tarjeta, tarjeta-tabla" HBox.hgrow="ALWAYS" minWidth="0" maxHeight="-Infinity">
+            <!-- minWidth 0: si las columnas no caben, la tabla usa su barra horizontal en vez de ensanchar la página -->
+            <TableView fx:id="tabla" minWidth="0">
+               <columns>
+                  <!-- minWidth: lo que necesita el contenido habitual sin cortarse; lo que sobra se reparte (Tablas.anchosColumnas) -->
+                  <TableColumn fx:id="colNombre" text="Producto" minWidth="175"/>
+                  <TableColumn fx:id="colCategoria" text="Categoría" minWidth="120"/>
+                  <TableColumn fx:id="colFecha" text="Fecha" minWidth="96"/>
+                  <TableColumn fx:id="colPrecio" text="Precio" minWidth="72"/>
+                  <TableColumn fx:id="colTiempo" text="Tiempo" styleClass="col-tiempo" minWidth="92"/>
+                  <TableColumn fx:id="colEliminar"/>
+               </columns>
+            </TableView>
+            <!-- Totales de lo que se ve en la tabla (respeta la búsqueda y el filtro). Cada celda mide
+                 lo mismo que su columna (Tablas.alinearConColumnas): euros bajo Precio y tiempo bajo Tiempo -->
+            <HBox fx:id="filaTotales" styleClass="fila-totales">
+               <Label fx:id="lblTotalTexto" styleClass="total-texto"/>
+               <Label fx:id="lblTotalEuros" styleClass="total-euros"/>
+               <Label fx:id="lblTotalTiempo" styleClass="total-tiempo"/>
+            </HBox>
+         </VBox>
+
+         <VBox fx:id="formulario" styleClass="tarjeta, detalle" maxHeight="-Infinity">
+            <VBox>
+               <Label fx:id="lblTituloDetalle" text="Modificar compra" styleClass="titulo-seccion"/>
+               <Label fx:id="lblTextoDetalle" text="Cambia lo que necesites y guarda."
+                      styleClass="explicacion" wrapText="true" minHeight="-Infinity"/>
+            </VBox>
+
+            <!-- Los campos se desplazan si no caben (portátil con el escalado al 150 %) y «Guardar» queda
+                 siempre a la vista, en el pie del panel (ComprasController.limitarFormulario) -->
+            <ScrollPane fx:id="desplazamientoFormulario" styleClass="campos-formulario" fitToWidth="true"
+                        hbarPolicy="NEVER" vbarPolicy="AS_NEEDED" focusTraversable="false">
+               <VBox styleClass="detalle-campos">
+                  <VBox styleClass="campo">
+                     <Label text="Producto" styleClass="etiqueta-campo"/>
+                     <TextField fx:id="txtNombre" promptText="Ej. Auriculares"/>
+                  </VBox>
+                  <VBox styleClass="campo">
+                     <Label text="Precio (€)" styleClass="etiqueta-campo"/>
+                     <TextField fx:id="txtPrecio" promptText="0,00"/>
+                  </VBox>
+                  <VBox styleClass="campo">
+                     <Label text="Fecha" styleClass="etiqueta-campo"/>
+                     <DatePicker fx:id="dpFecha" maxWidth="Infinity" promptText="dd/mm/aaaa"/>
+                  </VBox>
+                  <VBox styleClass="campo">
+                     <!-- «Añadir nueva…» está dentro del desplegable; junto a la etiqueta, «Editar» como enlace discreto -->
+                     <HBox styleClass="etiqueta-con-enlaces">
+                        <Label text="Categoría" styleClass="etiqueta-campo"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="Editar" onAction="#onModificarCategorias" styleClass="enlace, enlace-pequeno" minWidth="-Infinity">
+                           <tooltip><Tooltip text="Renombrar o eliminar categorías"/></tooltip>
+                        </Button>
+                     </HBox>
+                     <ComboBox fx:id="cbCategoria" maxWidth="Infinity"/>
+                  </VBox>
+                  <VBox styleClass="campo">
+                     <!-- como en Categoría: «Añadir nuevo…» en el desplegable y «Editar» como enlace -->
+                     <HBox styleClass="etiqueta-con-enlaces">
+                        <Label text="Motivo" styleClass="etiqueta-campo"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="Editar" onAction="#onModificarMotivos" styleClass="enlace, enlace-pequeno" minWidth="-Infinity">
+                           <tooltip><Tooltip text="Renombrar o eliminar motivos"/></tooltip>
+                        </Button>
+                     </HBox>
+                     <ComboBox fx:id="cbMotivo" maxWidth="Infinity" accessibleText="Motivo"/>
+                  </VBox>
+                  <VBox styleClass="campo">
+                     <Label text="¿Volverías a comprarlo?" styleClass="etiqueta-campo"/>
+                     <ComboBox fx:id="cbVolveria" maxWidth="Infinity"/>
+                  </VBox>
+                  <VBox styleClass="campo">
+                     <Label text="Notas" styleClass="etiqueta-campo"/>
+                     <TextField fx:id="txtNotas" promptText="Añade una nota personal"/>
+                  </VBox>
+
+                  <Label fx:id="lblError" styleClass="texto-error" wrapText="true" minHeight="-Infinity"/>
+               </VBox>
+            </ScrollPane>
+
+            <HBox fx:id="pieFormulario" styleClass="detalle-acciones">
+               <Button fx:id="btnGuardar" text="Guardar cambios" onAction="#onGuardar"
+                       styleClass="boton, boton-primario" maxWidth="Infinity" HBox.hgrow="ALWAYS">
+                  <tooltip><Tooltip text="Guardar (Enter)"/></tooltip>
+               </Button>
+               <Button fx:id="btnEliminar" text="Eliminar" onAction="#onEliminar"
+                       styleClass="boton, boton-peligro" maxWidth="Infinity" HBox.hgrow="ALWAYS">
+                  <tooltip><Tooltip text="Eliminar (Supr)"/></tooltip>
+               </Button>
+            </HBox>
+         </VBox>
+      </HBox>
+   </VBox>
+</VBox>

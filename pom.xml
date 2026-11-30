@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>com.timpact</groupId>
+    <artifactId>Timpact</artifactId>
+    <version>1.0.0</version>
+    <name>Timpact</name>
+    <description>Aplicación de escritorio para Windows que traduce el precio de lo que quieres comprar a las horas y minutos de trabajo que te cuesta pagarlo.</description>
+    <inceptionYear>2026</inceptionYear>
+    <licenses>
+        <license>
+            <name>Todos los derechos reservados</name>
+            <comments>© 2026 Irene Guerrero Recio. Ver el archivo LICENSE.</comments>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+    <developers>
+        <developer>
+            <name>Irene Guerrero Recio</name>
+            <url>https://www.linkedin.com/in/ireneguerr</url>
+        </developer>
+    </developers>
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- fecha fija dentro del .jar: dos compilaciones del mismo código dan el mismo archivo -->
+        <project.build.outputTimestamp>2026-01-01T00:00:00Z</project.build.outputTimestamp>
+        <maven.compiler.release>21</maven.compiler.release>
+        <javafx.version>21.0.8</javafx.version>
+    </properties>
+    <!-- LIBRERÍAS: Maven las descarga solas -->
+    <dependencies>
+        <dependency>   <!-- ventanas, botones, tablas, gráficos -->
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-controls</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+        <dependency>   <!-- leer archivos .fxml -->
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-fxml</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+        <dependency>   <!-- driver JDBC de SQLite -->
+            <groupId>org.xerial</groupId>
+            <artifactId>sqlite-jdbc</artifactId>
+            <version>3.46.1.2</version>
+        </dependency>
+        <dependency>   <!-- tests automáticos -->
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>5.10.2</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>   <!-- pruebas de interfaz: TestFX «pulsa» botones y escribe como un usuario -->
+            <groupId>org.testfx</groupId>
+            <artifactId>testfx-core</artifactId>
+            <version>4.0.18</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>   <!-- Monocle: JavaFX sin pantalla, para ejecutar las pruebas de interfaz en segundo plano -->
+            <groupId>org.testfx</groupId>
+            <artifactId>openjfx-monocle</artifactId>
+            <version>21.0.2</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+    <build>
+        <finalName>Timpact</finalName>   <!-- el .jar se llamará Timpact.jar -->
+        <resources>
+            <resource>   <!-- vistas FXML, CSS e imágenes -->
+                <directory>src/main/resources</directory>
+                <excludes><exclude>com/timpact/version.properties</exclude></excludes>
+            </resource>
+            <resource>   <!-- la versión del pom, para enseñarla en la app (util.Version) -->
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+                <includes><include>com/timpact/version.properties</include></includes>
+            </resource>
+        </resources>
+        <plugins>
+            <plugin>   <!-- parar la compilación con un mensaje claro si no se usa Java 21 o posterior -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <version>3.5.0</version>
+                <executions>
+                    <execution>
+                        <id>comprobar-java</id>
+                        <goals><goal>enforce</goal></goals>
+                        <configuration>
+                            <rules>
+                                <requireJavaVersion>
+                                    <version>[21,)</version>
+                                    <message>Timpact necesita el JDK 21 o posterior (JAVA_HOME).</message>
+                                </requireJavaVersion>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>   <!-- copiar los recursos: los .properties filtrados (version.properties), también en UTF-8 -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <version>3.3.1</version>
+                <configuration>
+                    <propertiesEncoding>UTF-8</propertiesEncoding>
+                </configuration>
+            </plugin>
+            <plugin>   <!-- compilar con Java 21 (lo indica maven.compiler.release, arriba) -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+                <configuration>
+                    <compilerArgs><arg>-Xlint:all</arg></compilerArgs>   <!-- avisa de todo lo dudoso -->
+                    <showWarnings>true</showWarnings>
+                </configuration>
+            </plugin>
+            <plugin>   <!-- ejecutar los tests JUnit 5 -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.2.5</version>
+                <configuration>
+                    <!-- Red de seguridad: ningún test usa la base de datos real del usuario -->
+                    <systemPropertyVariables>
+                        <timpact.carpeta>${project.build.directory}/bd-tests</timpact.carpeta>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
+            <plugin>   <!-- pruebas de interfaz (src/test/java/com/timpact/ui/*IT.java) en la fase verify -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <version>3.2.5</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>integration-test</goal>
+                            <goal>verify</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <systemPropertyVariables>
+                        <!-- Red de seguridad: cada prueba usa su propia carpeta temporal y,
+                             si alguna no lo hiciera, esta; nunca la base de datos real -->
+                        <timpact.carpeta>${project.build.directory}/bd-ui</timpact.carpeta>
+                    </systemPropertyVariables>
+                    <!-- Las propiedades de Monocle (JavaFX sin pantalla) las pone PruebaInterfaz -->
+                </configuration>
+            </plugin>
+            <plugin>   <!-- cobertura de las pruebas (JaCoCo): informe en target/site/jacoco/index.html -->
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>0.8.12</version>
+                <executions>
+                    <!-- Mide las pruebas unitarias (surefire) y las de interfaz (failsafe):
+                         los dos plugins usan la variable argLine que prepara este paso -->
+                    <execution>
+                        <id>preparar-cobertura</id>
+                        <goals><goal>prepare-agent</goal></goals>
+                    </execution>
+                    <!-- Informe en la fase verify, después de las pruebas de interfaz -->
+                    <execution>
+                        <id>informe</id>
+                        <phase>verify</phase>
+                        <goals><goal>report</goal></goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>   <!-- arrancar la app en desarrollo: mvnw javafx:run -->
+                <groupId>org.openjfx</groupId>
+                <artifactId>javafx-maven-plugin</artifactId>
+                <version>0.0.8</version>
+                <configuration>
+                    <mainClass>com.timpact.Launcher</mainClass>
+                </configuration>
+                <executions>
+                    <!-- Genera Timpact.ico a partir del logo SVG: mvnw compile javafx:run@generar-icono -->
+                    <execution>
+                        <id>generar-icono</id>
+                        <configuration>
+                            <mainClass>com.timpact.util.GeneradorIcono</mainClass>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>   <!-- crear el .jar con todo dentro -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <version>3.6.0</version>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals><goal>shade</goal></goals>
+                        <configuration>
+                            <!-- No crear dependency-reduced-pom.xml en la raíz del proyecto (no se usa) -->
+                            <createDependencyReducedPom>false</createDependencyReducedPom>
+                            <filters>
+                                <filter>
+                                    <artifact>*:*</artifact>
+                                    <excludes>
+                                        <exclude>**/module-info.class</exclude>
+                                        <exclude>META-INF/*.SF</exclude>
+                                        <exclude>META-INF/*.DSA</exclude>
+                                        <exclude>META-INF/*.RSA</exclude>
+                                    </excludes>
+                                </filter>
+                            </filters>
+                            <transformers>
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                                    <mainClass>com.timpact.Launcher</mainClass>
+                                    <manifestEntries>
+                                        <Built-By>Irene Guerrero Recio</Built-By>
+                                        <Implementation-Vendor>Irene Guerrero Recio</Implementation-Vendor>
+                                    </manifestEntries>
+                                </transformer>
+                            </transformers>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

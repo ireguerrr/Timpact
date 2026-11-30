@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Variante simple del logo, para los iconos de 16 y 24 px (LogoTimpact.imagen): el mismo dibujo
+  que timpact-logo.svg, pero con el anillo y la T más gruesos para que a ese tamaño no se pierdan
+  (trazo de 32 en vez de 22). Las medidas van en múltiplos de 16, que es 1 px en el icono de 16:
+  la T y el anillo caen en píxeles enteros y se ven nítidos, sin bordes borrosos.
+  La app lee el atributo «d» y la clase de cada <path> (LogoTimpact.java); los colores y el grosor
+  se los pone base.css (.logo-simple). Los fill/stroke de aquí solo sirven para ver el archivo.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- tres cuartos del anillo, de las 3 a las 12 (radio 100, trazo 32 = 2 px a 16 px) -->
+  <path class="logo-anillo" fill="none" stroke="#3A74A8" stroke-width="32"
+        d="M228 128A100 100 0 1 1 128 28"/>
+  <!-- el cuarto naranja, de las 12 a las 3 -->
+  <path class="logo-cuarto" fill="none" stroke="#D9822B" stroke-width="32"
+        d="M128 28A100 100 0 0 1 228 128"/>
+  <!-- la T, más gruesa: barra de 96 x 32 y palo de 32 de ancho (2 px a 16 px) -->
+  <path class="logo-t" fill="#3A74A8"
+        d="M80 80H176V112H144V176H112V112H80Z"/>
+</svg>

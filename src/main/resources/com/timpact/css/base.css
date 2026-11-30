@@ -1,0 +1,908 @@
+/*
+   base.css: las reglas de estilo de Timpact. Los colores están en tema-claro.css y tema-oscuro.css.
+
+   TIPOGRAFÍA (normas de Windows 11)
+     Fuente: Segoe UI. «Segoe UI Variable Text» no se puede usar en JavaFX: sus variantes solo
+     existen como nombres de fuente (no como familias), así que el CSS no las encuentra, y cargando
+     el archivo solo sale la variante normal, sin seminegrita. Por eso: Segoe UI y, para el énfasis,
+     su seminegrita real «Segoe UI Semibold» (con «Segoe UI», -fx-font-weight: 600 da la normal).
+
+     ESCALA ÚNICA, de ocho tamaños. La letra base la pone EscalaTexto en la raíz por escalones según el
+     ancho de la ventana: 14 px (menos de 1440), 15, 16 o 17 px (2300 o más). JavaFX solo admite
+     variables para colores, así que la escala son estos valores en em y EscalaTipograficaTest hace
+     fallar el build si aparece cualquier otro tamaño (px de la ventana más pequeña, con base 14):
+        0.93em    13 px  texto de apoyo: explicaciones, ayudas y etiquetas de las cifras (el mínimo)
+        1em       14 px  texto normal y tablas
+        1.07em    15 px  etiqueta principal y conclusión de las tarjetas de Estadísticas
+        1.14em    16 px  título de tarjeta (y frases con intención), en seminegrita
+        1.43em    20 px  título de sección (las de Estadísticas, los diálogos y el nombre de la app)
+        2em       28 px  título de página
+        2.43em    34 px  cifra grande (hero): las cifras de las tarjetas y de los resúmenes
+        4em       56 px  la cifra grande de la Calculadora, la única que va más grande
+     Nada visible baja de 13 px: el apoyo se distingue por el color (gris de 4,5:1 o más), no por el tamaño.
+     Ojo: em en -fx-font-size es relativo a la letra del PADRE. Por eso los contenedores nunca
+     ponen tamaño de letra: solo las etiquetas. La única excepción es la equivalencia que va
+     dentro de unas horas destacadas (Pantalla.tiempoDestacado): su em se calcula sobre la cifra.
+
+   GEOMETRÍA: solo dos radios. 4 px en lo que se pulsa o se rellena (botones, campos, filtros,
+   tablas, chips, insignias y la opción activa del menú) y 6 px en lo que contiene (tarjetas, paneles,
+   franjas y cajas). Nada totalmente redondo: una píldora redonda parece un adorno de plantilla.
+   SIN ADORNOS: ni sombras, ni degradados, ni brillos, ni barras de acento laterales.
+   ESPACIADO: una escala de seis pasos. JavaFX CSS solo admite variables de color, así que no puede
+   haber «--esp-1: 4px»: los valores se escriben en px y EscalaTipograficaTest hace fallar el build si
+   un -fx-spacing, -fx-hgap o -fx-vgap (aquí o en un FXML) no es de la escala.
+        esp-1   4 px   etiqueta → cifra y cifra → explicación
+        esp-2   8 px   elementos de una misma fila (botones, píldoras)
+        esp-3  12 px   título de tarjeta → contenido
+        esp-4  16 px   entre tarjetas
+        esp-6  24 px   padding interior de las tarjetas y entre secciones
+        esp-8  32 px   entre secciones grandes y márgenes de la pantalla
+   INTERLINEADO: el texto y las explicaciones, 1,45 (Segoe UI da 1,33 y se suman 0.12em). Las cifras
+   grandes son siempre de una línea, así que no necesitan interlineado propio.
+   SUPERFICIES planas, sin degradados, brillos ni sombras. Tres niveles de fondo y uno para tablas:
+     nivel 0  -c-fondo         la ventana
+     nivel 1  -c-superficie    todas las tarjetas y paneles, con el mismo borde de 1 px (-c-linea)
+     nivel 2  -c-franja-marca  azul suave de la marca: la franja de equivalencia de la Calculadora
+                               (.franja-marca) y TODAS las cajas de explicación y aviso (.caja-info): las
+                               72 horas, el aviso de deseos listos, «¿Volverías a comprar…?» y el de
+                               Compras. Un solo color para todos los avisos, con el icono en el azul
+              -c-franja-exito  franja de equivalencia de Deseos, en el verde de lo recuperado
+     tablas   -c-superficie-2  cabeceras y filas de totales
+   Ninguna caja de texto usa otro fondo (los avisos de éxito y error llevan el suave de su color).
+   ANCHO DE LOS TEXTOS: ninguno tiene ancho máximo; usan el ancho disponible y solo bajan de línea
+   cuando de verdad no caben.
+*/
+
+/* La paleta del gráfico de categorías está en cada tema (-c-serie-1 a -c-serie-6) */
+.sector { -fx-fill: transparent; }
+.sector.serie-1 { -fx-stroke: -c-serie-1; }  .leyenda-color.serie-1 { -fx-background-color: -c-serie-1; }
+.sector.serie-2 { -fx-stroke: -c-serie-2; }  .leyenda-color.serie-2 { -fx-background-color: -c-serie-2; }
+.sector.serie-3 { -fx-stroke: -c-serie-3; }  .leyenda-color.serie-3 { -fx-background-color: -c-serie-3; }
+.sector.serie-4 { -fx-stroke: -c-serie-4; }  .leyenda-color.serie-4 { -fx-background-color: -c-serie-4; }
+.sector.serie-5 { -fx-stroke: -c-serie-5; }  .leyenda-color.serie-5 { -fx-background-color: -c-serie-5; }
+.sector.serie-6 { -fx-stroke: -c-serie-6; }  .leyenda-color.serie-6 { -fx-background-color: -c-serie-6; }
+
+/* GENERAL */
+.root {
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 14px;
+    -fx-background-color: -c-fondo;
+    /* colores fijos, iguales en los dos temas: los del logo */
+    -c-logo-azul:          #3A74A8;
+    -c-logo-naranja:       #D9822B;
+}
+.label { -fx-text-fill: -c-texto; }
+
+/* ICONOS: trazados SVG solo con línea */
+.icono {
+    -fx-fill: transparent;
+    -fx-stroke-width: 1.35;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+}
+.icono-15 { -fx-stroke-width: 1.15; }
+.icono-13 { -fx-stroke-width: 1.3; }
+
+/* ESTRUCTURA */
+.scroll-pane, .scroll-pane > .viewport, .scroll-pane:focused {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+.contenido {
+    -fx-padding: 32 32 24 32;
+    /* ANCHO MÁXIMO: en ventanas anchas el contenido no se estira sin fin: se queda en 1200 px y se
+       centra, igual en las cinco pantallas (Calculadora incluida). En ventanas pequeñas ocupa el ancho
+       disponible. En px y no en em: así mide lo mismo con cualquier letra base */
+    -fx-max-width: 1200;
+}
+.zona-central { -fx-background-color: transparent; }
+
+/* Ritmo vertical: 24 px entre grupos de una pantalla, 16 dentro de un grupo */
+.pantalla     { -fx-spacing: 24; }
+.grupo        { -fx-spacing: 16; }
+.grupo-amplio { -fx-spacing: 24; }
+.fila-paneles { -fx-hgap: 16; -fx-vgap: 16; }
+.fila-botones { -fx-spacing: 8; -fx-alignment: center; }
+
+/* Menú lateral: mismo fondo que la ventana, separado por una línea de 1 px. Ancho FIJO en píxeles
+   (min = pref = max), sin depender de la letra ni del contenido: con 15em cambiaba de ancho cada vez que
+   la letra crece con la ventana (EscalaTexto), justo al maximizar o restaurar, y parecía encogerse */
+.lateral-desplazamiento, .lateral-desplazamiento:focused {
+    -fx-min-width: 210px; -fx-pref-width: 210px; -fx-max-width: 210px;
+    -fx-background-color: -c-lateral;
+    -fx-border-color: transparent -c-linea transparent transparent;
+    -fx-border-width: 0 1 0 0;
+}
+
+/* Barra de desplazamiento fina */
+.scroll-bar { -fx-background-color: transparent; -fx-pref-width: 10; }
+.scroll-bar .track { -fx-background-color: transparent; }
+.scroll-bar .thumb { -fx-background-color: -c-linea; -fx-background-radius: 4; -fx-background-insets: 2; }
+.scroll-bar .increment-button, .scroll-bar .decrement-button { -fx-padding: 0; -fx-background-color: transparent; }
+.scroll-bar .increment-arrow, .scroll-bar .decrement-arrow { -fx-shape: " "; -fx-padding: 0; }
+
+/* MENÚ LATERAL */
+.lateral { -fx-padding: 24 16 16 16; -fx-spacing: 32; }
+.lateral.lateral-compacto { -fx-padding: 16 16 16 16; -fx-spacing: 16; }
+.marca { -fx-spacing: 12; -fx-padding: 0 4 0 4; -fx-alignment: center-left; }
+.marca-logo { -fx-min-width: 2.8em; -fx-min-height: 2.8em; -fx-max-width: 2.8em; -fx-max-height: 2.8em; }
+/* el logo, del mismo tamaño que su hueco: si pidiera más, se saldría por los lados */
+.marca-logo > .logo { -fx-pref-width: 2.8em; -fx-pref-height: 2.8em; -fx-max-width: 2.8em; -fx-max-height: 2.8em; }
+/* Logo vectorial (LogoTimpact): anillo de progreso azul con un cuarto naranja y una T, sin fondo;
+   los mismos colores en los dos temas. Puntas planas (butt): JavaFX las pone cuadradas por defecto
+   y el naranja se montaría sobre el azul. La variante simple (16 y 24 px) lleva el anillo más grueso */
+.logo-anillo { -fx-fill: transparent; -fx-stroke: -c-logo-azul; -fx-stroke-width: 22; -fx-stroke-line-cap: butt; }
+.logo-cuarto { -fx-fill: transparent; -fx-stroke: -c-logo-naranja; -fx-stroke-width: 22; -fx-stroke-line-cap: butt; }
+.logo-t      { -fx-fill: -c-logo-azul; }
+.logo-simple .logo-anillo, .logo-simple .logo-cuarto { -fx-stroke-width: 32; }
+.marca-nombre { -fx-font-size: 1.43em; -fx-font-family: "Segoe UI Semibold"; }
+.marca-lema   { -fx-font-size: 0.93em; -fx-text-fill: -c-texto-secundario; }
+
+.navegacion { -fx-spacing: 4; }
+.nav {
+    -fx-min-height: 2.857em; -fx-pref-height: 2.857em;
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4;
+    -fx-padding: 0 12 0 12;
+    -fx-graphic-text-gap: 12;
+    -fx-alignment: center-left;
+    -fx-text-fill: -c-texto;
+    -fx-cursor: hand;
+}
+.nav .icono { -fx-stroke: -c-texto-suave; -fx-stroke-width: 1.8; }
+.nav:hover { -fx-background-color: -c-suave; -fx-background-radius: 4; }
+/* Pantalla activa: fondo azul muy suave y el texto en el azul oscuro de la marca */
+.nav.activo {
+    -fx-background-color: -c-nav-activo;
+    -fx-background-radius: 4;
+    -fx-text-fill: -c-principal-hover;
+    -fx-font-family: "Segoe UI Semibold";
+}
+.nav.activo .icono { -fx-stroke: -c-principal-hover; }
+.nav:focus-visible { -fx-border-color: -c-principal; -fx-border-width: 2; -fx-border-radius: 4; }
+/* Distintivo de Deseos: «2 listos» cuando hay deseos con la pausa terminada. Violeta: el deseo,
+   el único significado de ese color */
+.distintivo-deseos {
+    -fx-padding: 1 8 1 8;
+    -fx-background-color: -c-deseo-fondo;
+    -fx-background-radius: 4;
+    -fx-text-fill: -c-deseo-texto;
+    -fx-font-size: 0.93em;
+    -fx-font-family: "Segoe UI Semibold";
+}
+
+/* Aviso de deseos listos, en la bandeja de avisos: caja informativa con el reloj en el violeta de los
+   deseos y el enlace «Ver mis deseos». El reloj es el de la nota de las 72 horas de Deseos (18 px, el
+   grosor de todos los iconos) y, como allí, arriba, a la altura de la primera línea del texto; los
+   botones siguen centrados */
+.aviso-deseos {
+    -fx-spacing: 12;
+    -fx-alignment: center-left;
+    -fx-padding: 12 8 12 16;
+}
+.aviso-deseos-icono { -fx-alignment: top-center; -fx-padding: 2 0 0 0; }
+/* con .aviso-deseos delante: así gana a «.caja-info .icono» (azul), que va después en el archivo */
+.aviso-deseos .aviso-deseos-icono .icono { -fx-stroke: -c-deseo-icono; }
+.enlace {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 4 8 4 8;
+    -fx-text-fill: -c-principal;
+    -fx-font-family: "Segoe UI Semibold";
+    -fx-cursor: hand;
+}
+.enlace:hover { -fx-text-fill: -c-principal-hover; -fx-underline: true; }
+.enlace .icono { -fx-stroke: -c-principal; }
+.enlace:focus-visible { -fx-border-color: -c-principal; -fx-border-width: 2; -fx-border-radius: 4; }
+.aviso-deseos-textos { -fx-spacing: 4; }
+
+.nota-lateral { -fx-spacing: 8; -fx-padding: 0 4 0 4; -fx-alignment: top-left; }
+.nota-lateral .label { -fx-text-fill: -c-texto-secundario; -fx-font-size: 0.93em; }
+.nota-lateral .icono { -fx-stroke: -c-texto-suave; }
+
+/* CABECERA DE CADA PANTALLA: título y subtítulo, sin adornos */
+.cabecera       { -fx-spacing: 4; }
+.titulo-pagina  { -fx-font-size: 2em; -fx-font-family: "Segoe UI Semibold"; }
+.subtitulo      { -fx-text-fill: -c-texto-secundario; }
+
+/* PANELES: superficie con borde de 1 px. Nunca uno dentro de otro */
+.tarjeta {
+    -fx-background-color: -c-superficie;
+    -fx-background-radius: 6;
+    -fx-border-color: -c-linea;
+    -fx-border-radius: 6;
+    -fx-padding: 24;
+    -fx-spacing: 12;
+}
+.titulo-seccion { -fx-font-size: 1.14em; -fx-font-family: "Segoe UI Semibold"; }
+
+
+/* CLASES DE TEXTO: cada texto de la app usa una (además de los títulos)
+     .dato             cifras protagonistas (34 px), en seminegrita y en su color
+     .frase-intencion  frases que queremos que se lean y hagan pensar: 16 px, seminegrita y en su color
+     .frase-destacada  la frase más importante de una pantalla: 20 px y seminegrita
+     .texto (o nada)   14 px en el color de texto
+     .nombre-dato      el nombre de un dato (título de su tarjeta): 16 px, seminegrita y en su color
+     .explicacion      APOYO: 13 px en el gris de apoyo (-c-texto-secundario), con interlineado de 1,45.
+                       Equivalencias, «€ este mes», aclaraciones. NUNCA en verde ni en naranja
+     .ayuda            13 px en el mismo gris: debajo de los botones y en las etiquetas de las cifras
+   Todo texto gris usa -c-texto-secundario; -c-texto-suave queda solo para iconos y flechas
+   El color dice la intención, igual en las dos primeras:
+     .tono-marca     azul: cálculo, reflexión o pregunta
+     .tono-positivo  verde: recuperado, refuerzo o descartar (el verde solo significa esto)
+     .tono-gasto     naranja: gasto (el único naranja de texto de la app)
+   Sin tono, el dato va en el color de texto (por ejemplo, un número de compras).
+   EL COLOR SOLO MARCA UN SIGNIFICADO, Y VA EN EL DATO: la cifra o la barra llevan el tono (verde lo
+   recuperado, naranja el gasto, azul la reflexión); los títulos de las tarjetas (.nombre-dato) van en el
+   color de texto, y las explicaciones, en gris. Si todo es del mismo tipo, va neutro.
+   Interlineado: Segoe UI ya da unas 1,33 líneas; 0.12em más lo deja en 1,45 */
+.dato            { -fx-font-size: 2.43em; -fx-font-family: "Segoe UI Semibold"; }
+.frase-intencion { -fx-font-size: 1.14em; -fx-font-family: "Segoe UI Semibold"; -fx-line-spacing: 0.12em; }
+.frase-intencion.frase-destacada { -fx-font-size: 1.43em; }   /* 20 px: las franjas de la Calculadora y de Deseos */
+.nombre-dato     { -fx-font-size: 1.14em; -fx-font-family: "Segoe UI Semibold"; -fx-line-spacing: 0.12em; }
+.frase-destacada { -fx-font-size: 1.43em; -fx-font-family: "Segoe UI Semibold"; -fx-line-spacing: 0.12em; }
+.texto           { -fx-text-fill: -c-texto; -fx-line-spacing: 0.12em; }
+.explicacion     { -fx-font-size: 0.93em; -fx-text-fill: -c-texto-secundario; -fx-line-spacing: 0.12em; }
+.ayuda           { -fx-font-size: 0.93em; -fx-text-fill: -c-texto-secundario; -fx-line-spacing: 0.12em; }
+.tono-marca    { -fx-text-fill: -c-principal; }
+.tono-positivo { -fx-text-fill: -c-exito; }
+.tono-gasto    { -fx-text-fill: -c-acento-texto; }
+
+
+
+/* CAJA INFORMATIVA (nivel 2): dentro de una pantalla, con el azul suave de la marca y su borde (los
+   mismos que la franja de la Calculadora) y el icono en el azul de la marca */
+.caja-info {
+    -fx-padding: 12 16 12 16;
+    -fx-background-color: -c-franja-marca;
+    -fx-background-radius: 6;
+    -fx-border-color: -c-franja-marca-borde;
+    -fx-border-radius: 6;
+}
+.caja-info .icono { -fx-stroke: -c-principal; }
+
+/* FRANJA DE EQUIVALENCIA: «≈ días de trabajo» | frase, con el tinte del color de su dato */
+.franja-marca, .franja-exito {
+    -fx-padding: 12 16 12 16;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+}
+.franja-marca { -fx-background-color: -c-franja-marca; -fx-border-color: -c-franja-marca-borde; }
+.franja-exito { -fx-background-color: -c-franja-exito; -fx-border-color: -c-franja-exito-borde; }
+/* separador: línea de 1 px a todo el alto de la franja y 12 px a cada lado, 3:1 con el fondo */
+.franja-marca .separador-vertical, .franja-exito .separador-vertical { -fx-pref-height: -1; -fx-max-height: 100000; }
+.franja-marca .separador-vertical { -fx-background-color: -c-franja-marca-separador; }
+.franja-exito .separador-vertical { -fx-background-color: -c-franja-exito-separador; }
+
+
+/* ESTADO VACÍO: título y texto, sin iconos decorativos */
+.vacio { -fx-min-height: 220; -fx-alignment: center; -fx-spacing: 8; }
+.vacio .label { -fx-text-alignment: center; }
+
+/* BANDEJA DE AVISOS (util.BandejaAvisos): en cada pantalla, debajo del título y el subtítulo. Arriba los
+   avisos de acción (util.Aviso: confirmaciones, hitos y errores, hasta 3, el más reciente arriba) y debajo
+   los banners de la página. A todo el ancho del contenido, 8 px entre uno y otro */
+.bandeja-avisos, .bandeja-acciones, .bandeja-banners { -fx-spacing: 8; }
+/* Aviso de acción: plano, fondo suave, borde fino e icono de estado. Las confirmaciones van en el azul de
+   la marca, con el icono verde si son horas recuperadas; los errores, en rojo */
+.aviso {
+    -fx-spacing: 12;
+    -fx-alignment: center-left;
+    -fx-padding: 12 8 12 16;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+}
+.aviso-exito { -fx-background-color: -c-aviso-exito-fondo; -fx-border-color: -c-principal; }
+.aviso-error { -fx-background-color: -c-aviso-error-fondo; -fx-border-color: -c-peligro; }
+.aviso-icono {
+    -fx-min-width: 24; -fx-min-height: 24; -fx-max-width: 24; -fx-max-height: 24;
+    -fx-background-radius: 4;
+    -fx-alignment: center;
+}
+.aviso-exito .aviso-icono { -fx-background-color: -c-principal; }
+.aviso-recuperado .aviso-icono { -fx-background-color: -c-exito; }
+.aviso-error .aviso-icono { -fx-background-color: -c-peligro; }
+.aviso-icono .icono       { -fx-stroke: -c-superficie; -fx-stroke-width: 2; }
+.aviso-textos             { -fx-spacing: 4; }
+.aviso-texto              { -fx-font-family: "Segoe UI Semibold"; }
+.aviso-detalle            { -fx-text-fill: -c-texto; }
+
+/* BOTONES
+   - Una DECISIÓN entre opciones (Calculadora: Lo compro / Añadir a la lista de deseos / Descartar;
+     Deseos: Lo compré / Descartar) es de la persona: ninguna opción destaca. Todas miden lo mismo,
+     tienen el mismo peso y van con relleno sólido de su tono y texto blanco.
+   - El relleno azul es también el de la acción principal de una pantalla: Calcular,
+     «+ Añadir compra» y Guardar.
+     .boton             secundario: superficie con borde
+     .boton-primario    acción principal de la pantalla: azul relleno
+     .boton-comprar     Lo compro / Lo compré: azul de la marca relleno
+     .boton-desear      Añadir a la lista de deseos: violeta del deseo relleno
+     .boton-descartar   Descartar: verde de lo recuperado relleno
+     .boton-peligro     Eliminar: rojo, solo borde
+   Todos miden 32 px de alto (2.286em), con radio de 4 px y el foco visible (borde de 2 px), como los
+   botones de Windows 11 */
+.boton {
+    -fx-min-height: 2.286em; -fx-pref-height: 2.286em;
+    /* sin -fx-min-width: la hoja de estilos ganaría al minWidth="-Infinity" del FXML (el ancho del texto) */
+    -fx-padding: 0 12 0 12;
+    -fx-background-color: -c-superficie;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4;
+    -fx-border-color: -c-borde-boton;
+    -fx-border-radius: 4;
+    -fx-text-fill: -c-texto;
+    -fx-cursor: hand;
+}
+.boton:hover { -fx-background-color: -c-suave; }
+.boton:focus-visible { -fx-border-color: -c-principal; -fx-border-width: 2; }
+
+/* Botones con relleno sólido: la acción principal y las opciones de una decisión. Todos con la misma
+   regla (tamaño, radio, texto blanco en seminegrita, sin sombra ni degradado); solo cambia el tono.
+   En una decisión las tres opciones pesan lo mismo: lo que empuja a pensarlo es la información, no el botón */
+.boton-primario, .boton-comprar, .boton-desear, .boton-descartar {
+    -fx-text-fill: -c-sobre-relleno;
+    -fx-font-family: "Segoe UI Semibold";
+    -fx-border-width: 1;
+}
+.boton-primario, .boton-comprar { -fx-background-color: -c-relleno-comprar;   -fx-border-color: -c-relleno-comprar; }
+.boton-desear                   { -fx-background-color: -c-relleno-desear;    -fx-border-color: -c-relleno-desear; }
+.boton-descartar                { -fx-background-color: -c-relleno-descartar; -fx-border-color: -c-relleno-descartar; }
+.boton-primario:hover, .boton-comprar:hover { -fx-background-color: -c-relleno-comprar-hover;   -fx-border-color: -c-relleno-comprar-hover; }
+.boton-desear:hover                         { -fx-background-color: -c-relleno-desear-hover;    -fx-border-color: -c-relleno-desear-hover; }
+.boton-descartar:hover                      { -fx-background-color: -c-relleno-descartar-hover; -fx-border-color: -c-relleno-descartar-hover; }
+
+.boton-peligro { -fx-background-color: -c-superficie; -fx-text-fill: -c-peligro; -fx-border-color: -c-peligro-borde; }
+.boton-peligro:hover { -fx-background-color: -c-suave; }
+
+/* FOCO DE TECLADO: un borde de 2 px del color de la marca en todo lo que se puede enfocar. En los botones
+   con relleno, un borde de 2 px en el color del texto y, dentro, una línea blanca de 1 px: el color de la
+   marca no se vería sobre el azul, y la línea blanca separa el borde oscuro del relleno */
+.boton-primario:focus-visible, .boton-comprar:focus-visible,
+.boton-desear:focus-visible, .boton-descartar:focus-visible {
+    -fx-border-color: -c-texto, -c-sobre-relleno;
+    -fx-border-width: 2, 1;
+    -fx-border-insets: 0, 2;
+    -fx-border-radius: 4, 2;
+}
+.boton-peligro:focus-visible { -fx-border-color: -c-texto; -fx-border-width: 2; }
+.boton:disabled { -fx-opacity: 0.45; }
+
+/* «Calcular» puede ser más estrecho que el mínimo general: con la ventana al mínimo no cabría */
+.panel-entrada .boton-primario { -fx-min-width: 0; }
+
+/* Botón de tema: un menú con Automático, Claro y Oscuro */
+.boton-fantasma {
+    -fx-text-fill: -c-texto;
+    -fx-graphic-text-gap: 8;
+}
+.boton-fantasma .icono { -fx-stroke: -c-texto-suave; }
+.boton-tema { -fx-min-width: 0; -fx-padding: 0 8 0 12; }
+.boton-tema > .arrow-button { -fx-padding: 0 0 0 4; }
+.boton-tema > .arrow-button > .arrow { -fx-background-color: -c-texto-suave; }
+/* Menús desplegables (el del tema y «Más» de los chips): JavaFX los dibuja como .context-menu */
+.context-menu {
+    -fx-background-color: -c-linea, -c-superficie;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6;
+    -fx-padding: 4;
+}
+.context-menu .menu-item { -fx-padding: 8 12 8 12; -fx-background-radius: 4; }
+.context-menu .menu-item .label { -fx-text-fill: -c-texto; }
+.context-menu .menu-item:focused { -fx-background-color: -c-suave; }
+.context-menu .radio-menu-item:checked .radio { -fx-background-color: -c-principal; }
+
+/* «+ Nueva» y «Editar» junto a «Categoría»: secundarios más bajos */
+.etiqueta-con-enlaces { -fx-spacing: 4; -fx-alignment: center-left; }
+/* «Añadir nueva…»: la última opción de los desplegables de categoría y motivo, separada por una línea */
+.list-cell.opcion-anadir {
+    -fx-text-fill: -c-principal;
+    -fx-border-color: -c-linea transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+/* «Editar» junto a un desplegable o a los motivos: un enlace discreto, sin borde */
+.enlace.enlace-pequeno { -fx-padding: 2 4 2 4; -fx-font-family: "Segoe UI"; }
+/* Calculadora: «+ Nueva» y «Editar» a la altura del desplegable. No llevan .boton a propósito: su
+   -fx-min-width (CSS) pisaría el minWidth="-Infinity" del FXML y el texto se cortaría con «…» */
+.fila-categoria { -fx-spacing: 4; -fx-alignment: center-left; }
+
+/* CAMPOS DE FORMULARIO: borde de 1 px (3:1 con el fondo, para que se vea dónde escribir) que se vuelve
+   azul con el foco. Lo que escribe la persona, en el color de texto y sin negrita; los ejemplos
+   (placeholder), en su gris propio, que sigue llegando a 4,5:1 */
+.campo { -fx-spacing: 4; }
+.etiqueta-campo { -fx-text-fill: -c-texto; }
+.text-field {
+    -fx-min-height: 2.286em; -fx-pref-height: 2.286em;
+    -fx-background-color: -c-borde-campo, -c-superficie;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 4, 4;
+    -fx-padding: 0 8 0 8;
+    -fx-text-fill: -c-texto;
+    -fx-font-family: "Segoe UI";
+    -fx-prompt-text-fill: -c-placeholder;
+    -fx-highlight-fill: -c-principal;
+    -fx-highlight-text-fill: -c-sobre-principal;
+}
+.text-field:focused {
+    -fx-background-color: -c-halo, -c-principal, -c-superficie;
+    -fx-background-insets: -2, 0, 1;
+    -fx-background-radius: 6, 4, 4;
+}
+.text-field.con-error, .text-field.con-error:focused {
+    -fx-background-color: -c-peligro, -c-superficie;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 4, 4;
+}
+.texto-error { -fx-text-fill: -c-peligro; -fx-font-size: 0.93em; }
+
+.combo-box, .date-picker {
+    -fx-min-height: 2.286em; -fx-pref-height: 2.286em;
+    -fx-background-color: -c-borde-campo, -c-superficie;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 4, 4;
+    -fx-padding: 0;
+}
+.combo-box:focused, .date-picker:focused {
+    -fx-background-color: -c-halo, -c-principal, -c-superficie;
+    -fx-background-insets: -2, 0, 1;
+    -fx-background-radius: 6, 4, 4;
+}
+.combo-box .list-cell { -fx-text-fill: -c-texto; -fx-background-color: transparent; -fx-padding: 0 4 0 8; }
+.combo-box .arrow-button, .date-picker .arrow-button { -fx-background-color: transparent; -fx-padding: 0 8 0 4; }
+.combo-box .arrow, .date-picker .arrow { -fx-background-color: -c-texto-suave; }
+.combo-box-popup .list-view { -fx-background-color: -c-linea, -c-superficie; -fx-background-insets: 0, 1; -fx-padding: 4; }
+.combo-box-popup .list-view .list-cell { -fx-background-color: -c-superficie; -fx-text-fill: -c-texto; -fx-padding: 8 12; -fx-background-radius: 4; }
+.combo-box-popup .list-view .list-cell:hover,
+.combo-box-popup .list-view .list-cell:selected { -fx-background-color: -c-suave; -fx-text-fill: -c-texto; }
+.date-picker > .text-field, .date-picker > .text-field:focused {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+}
+
+/* TABLAS: cabecera en el segundo nivel de fondo, filas separadas por una línea de 1 px */
+.tarjeta-tabla { -fx-padding: 0; -fx-spacing: 0; }
+.table-view, .table-view:focused {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 6;
+    -fx-padding: 0;
+}
+.table-view .column-header-background { -fx-background-color: -c-superficie-2; -fx-background-radius: 6 6 0 0; }
+.table-view .column-header, .table-view .filler {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-size: 2.6429em;          /* 37 px con la letra de 14 */
+}
+.table-view .column-header .label {
+    -fx-text-fill: -c-texto-secundario;
+    -fx-font-family: "Segoe UI Semibold";
+    -fx-alignment: center-left;
+    -fx-padding: 0 8 0 8;
+}
+.table-row-cell {
+    -fx-cell-size: 2.7143em;     /* 38 px con la letra de 14 */
+    -fx-background-color: -c-linea, -c-superficie;
+    -fx-background-insets: 0, 1 0 0 0;
+}
+.table-row-cell:empty { -fx-background-color: -c-superficie; -fx-background-insets: 0; }
+.table-row-cell:filled:hover { -fx-background-color: -c-linea, -c-fila-hover; }
+/* fila seleccionada: azul de la marca muy suave y una barra de 3 px (foco = marca) */
+.table-row-cell:filled:selected, .table-row-cell:filled:selected:hover {
+    -fx-background-color: -c-linea, -c-principal, -c-fila-sel;
+    -fx-background-insets: 0, 1 0 0 0, 1 0 0 3;
+}
+.table-cell {
+    -fx-padding: 0 8 0 8;
+    -fx-alignment: center-left;
+    -fx-text-fill: -c-texto;
+    -fx-border-color: transparent;
+}
+.table-row-cell:selected .table-cell { -fx-text-fill: -c-texto; }
+/* las horas, protagonistas: en el azul de la marca y en seminegrita */
+.table-cell.col-tiempo, .table-row-cell:selected .table-cell.col-tiempo {
+    -fx-text-fill: -c-principal;
+    -fx-font-family: "Segoe UI Semibold";
+}
+/* Importes y tiempos, alineados a la derecha (filas, cabecera y total de euros) para comparar las cifras
+   de un vistazo. Segoe UI ya dibuja las cifras con el mismo ancho (tabulares), así que las columnas quedan
+   rectas; JavaFX no deja elegir otras variantes de la fuente */
+.table-cell.col-numero { -fx-alignment: center-right; }
+.table-view .column-header.col-numero .label { -fx-alignment: center-right; }
+.fila-totales .total-euros { -fx-alignment: center-right; }
+/* la flecha de orden de la cabecera, discreta, en el gris de los iconos */
+.table-view .column-header .arrow { -fx-background-color: -c-texto-suave; -fx-padding: 3 4 3 4; }
+.table-view .placeholder .label { -fx-text-fill: -c-texto-secundario; }
+.table-view:focus-visible { -fx-border-color: -c-principal; -fx-border-width: 2; }
+
+/* Columna «×» de eliminar en cada fila (Compras y Deseos) */
+.table-cell.col-eliminar { -fx-alignment: center; -fx-padding: 0; }
+.boton-fila-eliminar {
+    -fx-min-width: 28; -fx-pref-width: 28; -fx-max-width: 28;
+    -fx-min-height: 28; -fx-pref-height: 28; -fx-max-height: 28;
+    -fx-padding: 0;
+    -fx-background-color: transparent;
+    -fx-background-radius: 4;
+    -fx-border-color: transparent;
+    -fx-border-radius: 4;
+    -fx-cursor: hand;
+}
+.boton-fila-eliminar .icono { -fx-stroke: -c-texto-suave; -fx-stroke-width: 1.6; }
+.boton-fila-eliminar:hover { -fx-background-color: -c-suave; }
+.boton-fila-eliminar:hover .icono, .boton-fila-eliminar:focus-visible .icono { -fx-stroke: -c-peligro; }
+.boton-fila-eliminar:focus-visible { -fx-border-color: -c-principal; -fx-border-width: 2; }
+.boton-fila-eliminar:armed { -fx-background-color: -c-linea; }
+/* En las tablas, la «×» de cada fila solo aparece al pasar el ratón por la fila, en la fila elegida o con
+   el foco del teclado: la tabla se lee más limpia. Sigue pidiendo confirmación al pulsarla (RN-09) */
+.table-row-cell .boton-fila-eliminar { -fx-opacity: 0; }
+.table-row-cell:hover .boton-fila-eliminar, .table-row-cell:selected .boton-fila-eliminar,
+.table-row-cell .boton-fila-eliminar:focused { -fx-opacity: 1; }
+
+/* Fila de totales bajo la última fila de la tabla (Compras y Deseos): cada celda mide lo que su columna */
+.fila-totales {
+    -fx-min-height: 2.5334em;
+    -fx-padding: 4 0 4 0;
+    -fx-alignment: center-left;
+    -fx-background-color: -c-linea, -c-superficie-2;
+    -fx-background-insets: 0, 1 0 0 0;
+    -fx-background-radius: 0 0 6 6;
+}
+.fila-totales .label { -fx-padding: 0 8 0 8; -fx-font-family: "Segoe UI Semibold"; }
+.fila-totales .total-tiempo { -fx-text-fill: -c-principal; }
+
+/* EQUIVALENCIA bajo unas horas destacadas (Pantalla.tiempoDestacado): «≈ 2,1 semanas de trabajo», como
+   una explicación. Va dentro de la cifra, así que su em es relativo a ella: da siempre el texto base */
+.tiempo-equivalencia { -fx-text-fill: -c-texto-secundario; -fx-font-family: "Segoe UI"; -fx-padding: 0; -fx-font-size: 0.382em; }   /* 13 de 34 */
+.tiempo-grande       { -fx-text-fill: inherit; -fx-padding: 0; }
+/* en la fila de totales, sin el margen ni la seminegrita de sus etiquetas */
+.fila-totales .tiempo-grande       { -fx-font-size: 1em; -fx-padding: 0; }
+.fila-totales .tiempo-equivalencia { -fx-font-size: 0.93em; -fx-padding: 0; -fx-font-family: "Segoe UI"; }   /* 13 de 14 */
+.balance .tiempo-equivalencia      { -fx-font-size: 0.464em; }      /* 13 de 28 */
+
+/* BARRAS DE PROGRESO */
+.progress-bar { -fx-indeterminate-bar-length: 60; }
+.progress-bar > .track {
+    -fx-background-color: -c-suave;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4;
+}
+.progress-bar > .bar {
+    -fx-background-color: -c-acento;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4;
+    -fx-padding: 4;
+}
+
+/* DIÁLOGOS: son ventanas de Windows (sin radio propio); Esc los cierra (botón de cancelar en todos) */
+.dialogo { -fx-background-color: -c-superficie; -fx-padding: 8 12 4 12; }
+.dialogo > .header-panel { -fx-background-color: -c-superficie; -fx-padding: 16 16 4 16; }
+.dialogo > .header-panel > .label { -fx-font-size: 1.43em; -fx-font-family: "Segoe UI Semibold"; -fx-text-fill: -c-texto;
+                                    -fx-wrap-text: true; }
+.dialogo > .content.label, .dialogo .content .label, .dialogo-texto { -fx-text-fill: -c-texto-secundario; -fx-padding: 4 16 8 16; }
+/* sin degradados ni brillos de JavaFX en el diálogo y su barra de botones */
+.dialogo, .dialogo > .button-bar, .dialogo > .button-bar > .container { -fx-background-image: null; }
+/* Los botones de los diálogos, juntos a la derecha (Alertas.ORDEN_BOTONES), con 12 px entre ellos */
+.dialogo > .button-bar > .container { -fx-padding: 8 12 12 12; -fx-spacing: 12; }
+
+.modificar-categorias { -fx-padding: 4 16 8 16; }
+.lista-categorias { -fx-background-color: -c-linea, -c-superficie; -fx-background-insets: 0, 1; -fx-background-radius: 4; -fx-padding: 4; }
+.lista-categorias .list-cell { -fx-background-color: -c-superficie; -fx-text-fill: -c-texto; -fx-padding: 8 12; }
+.lista-categorias .list-cell:hover { -fx-background-color: -c-suave; }
+.lista-categorias .list-cell:selected { -fx-background-color: -c-fila-sel; -fx-text-fill: -c-texto; -fx-font-family: "Segoe UI Semibold"; }
+
+/* PANTALLA PERFIL */
+/* una sola columna de como mucho 48 em (672 px con la letra de 14 px) */
+.columna-perfil { -fx-spacing: 24; -fx-max-width: 48em; }
+.formulario-perfil { -fx-spacing: 16; }
+.tus-datos { -fx-spacing: 8; }
+.tus-datos .fila-botones { -fx-alignment: center-left; -fx-padding: 8 0 0 0; }
+/* Acerca de Timpact: el logo del menú, pequeño (32 px), junto a las líneas de versión y autoría */
+.acerca-de-fila { -fx-spacing: 16; -fx-alignment: top-left; }
+.acerca-de-logo { -fx-min-width: 2.29em; -fx-min-height: 2.29em; -fx-max-width: 2.29em; -fx-max-height: 2.29em; }
+.acerca-de-logo > .logo { -fx-pref-width: 2.29em; -fx-pref-height: 2.29em; -fx-max-width: 2.29em; -fx-max-height: 2.29em; }
+.acerca-de-lineas { -fx-spacing: 4; }
+/* título y botón (i) en una línea; el botón, gris y solo con el icono */
+.fila-titulo-ayuda { -fx-spacing: 4; -fx-alignment: center-left; }
+.boton-icono {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-background-radius: 4;
+    -fx-border-radius: 4;
+    -fx-padding: 4;
+    -fx-cursor: hand;
+}
+.boton-icono .icono { -fx-stroke: -c-texto-suave; }
+.boton-icono:hover { -fx-background-color: -c-suave; }
+.boton-icono:hover .icono { -fx-stroke: -c-texto-secundario; }
+.boton-icono:focus-visible { -fx-border-color: -c-principal; -fx-border-width: 2; }
+/* el valor de la hora: separado del formulario por una línea; la cifra, protagonista en el azul de la marca */
+.valor-hora {
+    -fx-spacing: 4;
+    -fx-padding: 16 0 0 0;
+    -fx-border-color: -c-linea transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+
+/* PANTALLA CALCULADORA */
+.panel-resultado { -fx-spacing: 4; }      /* etiqueta → cifra → etiqueta: 4 px */
+/* «Esto te cuesta» 10 h 23 min «de tu trabajo»: en una línea; las horas, el único texto de 68 px de la app */
+.fila-resultado { -fx-alignment: baseline-left; }
+.resultado-texto { -fx-font-size: 1.43em; -fx-text-fill: -c-texto-secundario; }
+.dato.resultado-tiempo { -fx-font-size: 4em; }
+/* días y equivalencia en una caja informativa, separados por una línea vertical */
+.fila-equivalencias { -fx-spacing: 12; -fx-alignment: center-left; -fx-fill-height: true; }
+.separador-vertical { -fx-min-width: 1; -fx-pref-width: 1; -fx-max-width: 1; -fx-pref-height: 1.714em; -fx-background-color: -c-linea; }
+.fila-impacto { -fx-spacing: 16; -fx-alignment: center-left; -fx-padding: 8 0 8 0; }
+/* «6 % de tu mes laboral»: una etiqueta de texto encima de su barra, sin pastilla de color. Una cifra,
+   una barra y una frase */
+/* «23 % de tu mes laboral»: es gasto, en el mismo naranja de texto que su barra (4,5:1 o más) */
+.porcentaje-mes { -fx-font-family: "Segoe UI Semibold"; -fx-text-fill: -c-acento-texto; }
+.panel-resultado .explicacion { -fx-padding: 8 0 0 0; }
+
+/* La decisión: agrupada con espacio, sin tarjetas */
+.seccion-decision   { -fx-spacing: 4; }
+.motivos            { -fx-spacing: 8; -fx-padding: 12 0 0 0; }
+.decisiones { -fx-hgap: 16; -fx-padding: 12 0 0 0; }
+.decision   { -fx-spacing: 8; }
+/* «Añadir a la lista de deseos» baja a dos líneas si la ventana es muy estrecha */
+.decision .boton { -fx-wrap-text: true; -fx-text-alignment: center; -fx-pref-height: -1; -fx-padding: 6 12 6 12; }
+
+/* PANTALLA COMPRAS */
+/* Resumen de todo el historial: una tarjeta con cuatro datos separados por líneas finas y las cuatro
+   cifras del mismo tamaño, en el color de texto: todas son del mismo tipo (lo que has comprado), así que
+   ninguna se distingue con color. El naranja solo marcaría una comparación (más que el mes anterior) */
+.tarjeta.resumen-franja { -fx-padding: 12 0 12 0; -fx-spacing: 0; -fx-alignment: center-left; }
+.resumen-dato { -fx-padding: 0 24 0 24; -fx-spacing: 4; -fx-alignment: center-left; }
+/* Ventana estrecha (MainController pone .estrecho): las horas de Compras y de las tarjetas de
+   Estadísticas bajan a 28 px (las cuatro del resumen siguen midiendo lo mismo) y se juntan más */
+.estrecho .resumen-dato { -fx-padding: 0 12 0 12; }
+.estrecho .resumen-dato .dato, .estrecho .indicador .dato { -fx-font-size: 2em; }
+.estrecho .indicador .tiempo-equivalencia { -fx-font-size: 0.464em; }      /* 13 de 28 */
+/* Resumen de Compras: si las cifras no caben en una fila, bajan a la siguiente */
+.resumen-flujo { -fx-hgap: 0; -fx-vgap: 12; }
+.resumen-flujo .resumen-dato { -fx-alignment: top-left; }
+.apoyo-resumen { -fx-wrap-text: false; }
+.resumen-flujo .con-separador {
+    -fx-border-color: transparent transparent transparent -c-linea;
+    -fx-border-width: 0 0 0 1;
+}
+.resumen-separador { -fx-min-width: 1; -fx-pref-width: 1; -fx-max-width: 1; -fx-pref-height: 2.857em; -fx-background-color: -c-linea; }
+
+.barra-herramientas { -fx-spacing: 8; -fx-alignment: center-left; }
+/* buscador: la caja dibuja el borde y el TextField de dentro va sin borde */
+.buscador {
+    -fx-min-height: 2.286em; -fx-pref-height: 2.286em; -fx-min-width: 9em; -fx-pref-width: 18em; -fx-max-width: 18em;
+    -fx-spacing: 4;
+    -fx-padding: 0 0 0 8;
+    -fx-alignment: center-left;
+    -fx-background-color: -c-borde-campo, -c-superficie;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 4, 4;
+}
+.buscador:focus-within {
+    -fx-background-color: -c-halo, -c-principal, -c-superficie;
+    -fx-background-insets: -2, 0, 1;
+    -fx-background-radius: 6, 4, 4;
+}
+.buscador .icono { -fx-stroke: -c-texto-suave; }
+.buscador .text-field, .buscador .text-field:focused {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0 8 0 2;
+}
+/* filtros por categoría: píldoras de filtro con radio de 4 px; la elegida, en el azul de la marca */
+.filtros { -fx-hgap: 8; -fx-vgap: 8; }
+.chip {
+    -fx-min-height: 2em; -fx-pref-height: 2em;
+    -fx-padding: 0 12 0 12;
+    -fx-background-color: -c-superficie;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4;
+    -fx-border-color: -c-linea;
+    -fx-border-radius: 4;
+    -fx-text-fill: -c-texto;
+    -fx-cursor: hand;
+}
+.chip:hover { -fx-background-color: -c-suave; }
+/* «Más»: las categorías que no caben en la fila, en un menú; con la misma forma que los chips */
+.chip-mas > .label { -fx-text-fill: -c-texto; -fx-padding: 0; }
+.chip-mas > .arrow-button { -fx-padding: 0 0 0 6; -fx-background-color: transparent; }
+.chip-mas > .arrow-button > .arrow { -fx-background-color: -c-texto-suave; }
+.chip:focus-visible { -fx-border-color: -c-principal; -fx-border-width: 2; }
+.chip:selected {
+    -fx-background-color: -c-principal;
+    -fx-border-color: -c-principal;
+    -fx-text-fill: -c-sobre-principal;
+    -fx-font-family: "Segoe UI Semibold";
+}
+
+.fila-tabla { -fx-spacing: 16; }
+/* «¿Volverías a comprar…?»: la pregunta y sus tres respuestas en una fila */
+.caja-valorar { -fx-spacing: 8; -fx-alignment: center-left; }
+/* formulario de la derecha */
+.detalle { -fx-spacing: 12; }
+.detalle-campos { -fx-spacing: 12; -fx-padding: 0 4 0 0; }    /* hueco para la barra si aparece */
+.detalle-acciones { -fx-spacing: 8; -fx-padding: 4 0 0 0; }
+.detalle-acciones .boton { -fx-min-width: 0; }
+
+/* PANTALLA DESEOS */
+/* Sin deseos descartados: la tarjeta de «Has recuperado» vacía, neutra. La frase va en .frase-destacada
+   (20 px, seminegrita, color de texto) y la explicación en gris a 14 px; centrada en alto */
+.recuperado-vacio { -fx-spacing: 4; -fx-alignment: center-left; }
+.recuperado-vacio .frase-destacada { -fx-text-fill: -c-texto; }
+.texto-gris { -fx-font-size: 1em; -fx-text-fill: -c-texto-secundario; -fx-line-spacing: 0.12em; }
+
+/* Nota de la pausa: caja informativa con el reloj */
+.nota-pausa { -fx-spacing: 12; -fx-alignment: top-left; }
+.nota-pausa .icono       { -fx-stroke: -c-principal; }
+/* el (i) de la cabecera «Momento de decisión»: la misma explicación que la nota, en su ayuda */
+/* El icono (i): el mismo SVG y el mismo gris que el botón «¿Cómo se calcula?» de Perfil, también dentro
+   de un enlace (que pinta sus iconos de azul) y en la cabecera de «Momento de decisión» */
+.icono-informacion .icono, .enlace .icono-informacion .icono, .info-columna .icono { -fx-stroke: -c-texto-suave; }
+.enlace-pausa { -fx-graphic-text-gap: 8; -fx-content-display: left; -fx-alignment: center-left; }
+.nota-pausa-titulo       { -fx-font-family: "Segoe UI Semibold"; }
+.aviso-compra-grande     { -fx-spacing: 12; -fx-alignment: center-left; }
+
+/* Columna «Momento de decisión». Listo: píldora violeta (deseo pendiente de tu decisión) con su
+   check. En pausa: reloj y texto en gris, sin fondo, y debajo una barra de 6 px a todo el ancho de la
+   celda con lo que ya ha pasado de las 72 h (relleno y pista con 3:1 entre ellos) */
+.estado-deseo { -fx-spacing: 4; -fx-alignment: center-left; }
+.estado-circulo {
+    -fx-min-width: 16; -fx-min-height: 16; -fx-max-width: 16; -fx-max-height: 16;
+    -fx-alignment: center;
+}
+.estado-listo                   { -fx-padding: 2 10 2 6; -fx-background-color: -c-deseo-fondo; -fx-background-radius: 4; }
+.estado-listo .icono            { -fx-stroke: -c-deseo-texto; -fx-stroke-width: 1.8; }
+.estado-listo .label            { -fx-text-fill: -c-deseo-texto; -fx-font-family: "Segoe UI Semibold"; }
+.estado-pausa .icono            { -fx-stroke: -c-texto-suave; -fx-stroke-width: 1.3; }
+.estado-pausa .label            { -fx-text-fill: -c-texto-secundario; }
+.pausa-celda { -fx-spacing: 4; -fx-alignment: center-left; }
+.barra-pausa { -fx-pref-height: 6; -fx-min-height: 6; -fx-max-height: 6; }
+.barra-pausa > .track { -fx-background-color: -c-pausa-pista; -fx-background-radius: 4; }
+.barra-pausa > .bar   { -fx-background-color: -c-pausa-relleno; -fx-background-radius: 4; -fx-padding: 3; }
+
+/* Descartados recientemente */
+.descartados { -fx-spacing: 16; }
+.descartados-textos { -fx-spacing: 8; }
+.descartado {
+    -fx-spacing: 4;
+    -fx-min-width: 9.3em;
+    -fx-padding: 0 0 0 16;
+    -fx-border-color: transparent transparent transparent -c-linea;
+    -fx-border-width: 0 0 0 1;
+}
+.descartado .descartado-cifra { -fx-text-fill: -c-exito; -fx-font-family: "Segoe UI Semibold"; }
+
+/* PANTALLA ESTADÍSTICAS */
+/* Lo que destaca: una frase de 16 px en el color de texto, con su cifra o su nombre en seminegrita y
+   en el color de su significado */
+.frase-descubrimiento { -fx-line-spacing: 3; }
+.descubrimiento-trozo { -fx-font-size: 1.14em; -fx-font-family: "Segoe UI"; -fx-fill: -c-texto; }
+.trozo-gasto      { -fx-fill: -c-acento-texto; -fx-font-family: "Segoe UI Semibold"; }
+.trozo-recuperado { -fx-fill: -c-exito; -fx-font-family: "Segoe UI Semibold"; }
+.trozo-marca      { -fx-fill: -c-principal; -fx-font-family: "Segoe UI Semibold"; }
+
+/* Balance de decisiones */
+.balance { -fx-spacing: 12; -fx-alignment: center-left; }
+.balance-columnas { -fx-spacing: 32; }
+.balance-columna  { -fx-spacing: 4; }
+/* tres horas seguidas en una tarjeta estrecha: protagonistas, pero de 28 px */
+.balance .dato { -fx-font-size: 2em; }
+/* las barras del balance no tienen pista: solo la barra de color */
+.barra-balance > .track { -fx-background-color: transparent; }
+.barra-balance > .bar   { -fx-padding: 5; -fx-background-radius: 4; }
+.barra-recuperada > .bar { -fx-background-color: -c-exito; }
+.barra-gastada > .bar    { -fx-background-color: -c-acento; }
+/* PATRÓN DE TARJETA de Estadísticas (Balance, Deseos que descartas, Por qué compras y ¿Valió la pena?):
+     título             .nombre-dato          16 px seminegrita, color de texto
+     frase que aclara   .subtitulo-tarjeta    13 px, gris de apoyo
+     dato con barra     .dato + barra         la cifra grande en su color y su barra
+     línea de datos     .linea-datos          13 px, gris de apoyo, sin punto (un dato suelto)
+     separador          .separador-frase      línea de 1 px
+     conclusión         .conclusion-tarjeta   15 px seminegrita, color de texto (nunca en color)
+   ETIQUETA PRINCIPAL DE TARJETA (.etiqueta-principal): 15 px, color de texto, peso normal. El nombre de lo
+   que se mide dentro de la tarjeta: «Recuperadas» y «Gastadas», los motivos de «Por qué compras» y
+   «Volverías a comprarlas» / «No volverías a comprarlas». Queda entre el título (16 px seminegrita) y la
+   frase gris (13 px): el peso normal la separa del título, y el negro, de lo gris */
+.etiqueta-principal { -fx-font-size: 1.07em; -fx-font-family: "Segoe UI"; -fx-text-fill: -c-texto; }
+.linea-datos        { -fx-font-size: 0.93em; -fx-text-fill: -c-texto-secundario; -fx-line-spacing: 0.12em; }
+.conclusion-tarjeta { -fx-font-size: 1.07em; -fx-font-family: "Segoe UI Semibold"; -fx-text-fill: -c-texto;
+                      -fx-line-spacing: 0.12em; -fx-padding: 8 0 0 0; }
+/* barra fina (4 px) del porcentaje de «Deseos que descartas», con su pista */
+.barra-fina > .bar   { -fx-padding: 2; -fx-background-radius: 4; -fx-background-insets: 0; }
+.barra-fina > .track { -fx-padding: 2; -fx-background-radius: 4; -fx-background-insets: 0; }
+/* Encabezados de bloque de Estadísticas, sin caja: 20 px seminegrita. Encima de cada sección, una línea
+   fina de 1 px en el color de borde a todo el ancho que la separa de lo anterior, con 32 px antes (24 del
+   grupo + 8 del border-insets) y 24 px después (33 de padding - 8 - 1 de la línea). Sin barras laterales
+   ni sombras. «Lo que destaca» lleva debajo una sola frase */
+.titulo-bloque { -fx-font-size: 1.43em; -fx-font-family: "Segoe UI Semibold"; -fx-text-fill: -c-texto; }
+.seccion-titulada {
+    -fx-spacing: 12;
+    -fx-padding: 33 0 0 0;
+    -fx-border-color: -c-linea transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+    -fx-border-insets: 8 0 0 0;
+}
+.cabecera-bloque { -fx-spacing: 4; }
+/* el mes: las tres columnas se reparten el ancho */
+.franja-mes .resumen-dato { -fx-alignment: top-left; }
+.franja-mes { -fx-fill-height: true; -fx-alignment: top-left; }   /* las tres columnas, igual de altas */
+
+/* Indicadores: el color de la cifra dice qué es (gasto en naranja, recuperado en verde) */
+.indicador { -fx-spacing: 4; }
+.indicador-datos, .indicador-vacio { -fx-spacing: 4; }
+.indicador-vacio { -fx-padding: 4 0 0 0; }
+/* Estado vacío de una tarjeta de «Lo que aprendes»: más pequeña y apagada (mismo borde, sin fondo de
+   tarjeta, título en gris) con una línea y una barra corta. La fila reserva el alto mínimo común de una
+   tarjeta con datos, así la página no salta al pasar de un estado a otro */
+.tarjeta.tarjeta-vacia { -fx-background-color: transparent; -fx-padding: 16 24 16 24; }
+.tarjeta-vacia .nombre-dato { -fx-text-fill: -c-texto-secundario; }
+.barra-falta { -fx-pref-width: 8em; -fx-max-width: 8em; }
+.barra-falta > .bar { -fx-background-color: -c-texto-secundario; }
+.fila-aprendizaje { -fx-min-height: 12em; }
+/* comparación con el mes anterior: toda la línea, flecha incluida, en verde si el cambio es favorable
+   (menos gasto, más horas recuperadas) y en el naranja del gasto si no; igual o sin datos, en gris. El
+   rojo queda solo para borrar y para los errores */
+.tendencia-favorable    { -fx-text-fill: -c-exito; -fx-graphic-text-gap: 4; }
+.tendencia-desfavorable { -fx-text-fill: -c-acento-texto; -fx-graphic-text-gap: 4; }
+.flecha-tendencia { -fx-fill: transparent; -fx-stroke-width: 1.8; -fx-stroke-line-cap: round; -fx-stroke-line-join: round; }
+.tendencia-favorable .flecha-tendencia    { -fx-stroke: -c-exito; }
+.tendencia-desfavorable .flecha-tendencia { -fx-stroke: -c-acento-texto; }
+
+/* Gráficos */
+.grafico { -fx-spacing: 12; }
+.donut-zona  { -fx-min-height: 250; -fx-hgap: 32; -fx-vgap: 16; -fx-alignment: center; }
+.donut-total { -fx-font-size: 1.43em; -fx-font-family: "Segoe UI Semibold"; }
+.donut-nota  { -fx-font-size: 0.93em; -fx-text-fill: -c-texto; }      /* etiqueta del total: neutra, como su cifra */
+/* Leyenda: una fila por categoría. Cada fila y su sector se pueden pulsar (abren Compras filtrada):
+   cursor de mano y, al pasar el ratón por uno de los dos, se resaltan a la vez (EstadisticasController) */
+.leyenda { -fx-spacing: 4; -fx-alignment: center-left; }
+.leyenda-fila { -fx-spacing: 8; -fx-padding: 4 8 4 8; -fx-alignment: center-left; -fx-background-radius: 4; }
+.leyenda-fila:resaltada { -fx-background-color: -c-suave; }
+.leyenda .leyenda-cifra  { -fx-font-family: "Segoe UI Semibold"; }
+.leyenda .leyenda-flecha { -fx-text-fill: -c-texto-secundario; }
+.categoria-pulsable { -fx-cursor: hand; }
+.leyenda-color {
+    -fx-min-width: 12; -fx-min-height: 12; -fx-max-width: 12; -fx-max-height: 12;
+    -fx-background-radius: 4;
+}
+/* «Por qué compras»: el patrón de tarjeta. Subtítulo gris de 13 px; 16 px hasta la primera barra; filas
+   a 8 px con la etiqueta de 14 px en el color de texto (ancho fijo, «…» si es larga) y la cifra en
+   seminegrita; la línea de datos; y la línea de 1 px y la conclusión de 15 px (1.07em) */
+.datos-porque { -fx-spacing: 0; }
+.subtitulo-tarjeta { -fx-font-size: 0.93em; -fx-text-fill: -c-texto-secundario; }
+.barras-motivo { -fx-hgap: 12; -fx-vgap: 8; -fx-padding: 16 0 8 0; -fx-alignment: center-left; }
+/* el nombre del motivo es una etiqueta principal: 15 px, color de texto, peso normal */
+.etiqueta-motivo { -fx-font-family: "Segoe UI"; -fx-font-size: 1.07em; -fx-text-fill: -c-texto;
+                   -fx-min-width: 8em; -fx-pref-width: 8em; -fx-max-width: 8em; -fx-text-overrun: ellipsis; }   /* unos 120 px */
+.cifra-motivo { -fx-font-family: "Segoe UI Semibold"; -fx-text-fill: -c-texto; }
+/* Línea de 1 px con 12 px de aire antes y después: el VBox de la tarjeta pone 4 px; la línea y la conclusión,
+   el resto (en un Region el padding no se dibuja, así que se usa el borde transparente) */
+.separador-frase { -fx-background-color: -c-linea; -fx-border-color: transparent; -fx-border-width: 8 0 0 0;
+                   -fx-min-height: 9; -fx-pref-height: 9; -fx-max-height: 9; -fx-background-insets: 8 0 0 0; }
+/* «¿Valió la pena?»: como el Balance, dos columnas; la barra fina, azul en la de «volverías» */
+.datos-valio { -fx-spacing: 12; }
+.barra-volverias > .bar { -fx-background-color: -c-principal; }
+.barra-motivo > .track { -fx-background-color: -c-suave; -fx-background-radius: 4; }
+.barra-motivo > .bar   { -fx-padding: 6; -fx-background-radius: 4; -fx-background-color: -c-acento; }
+
+/* Horas por mes: columnas que parten de una misma línea base (cero), todas en el naranja de las barras
+   de gasto (3:1 con el fondo). El mes en curso lo dice «en curso», junto a su nombre, no un color distinto.
+   El valor va siempre escrito encima, así que el color nunca es la única pista */
+.columnas-mes { -fx-vgap: 4; -fx-padding: 8 0 0 0; }
+.celda-columna   { -fx-spacing: 4; -fx-alignment: bottom-center; -fx-min-height: 180; }
+/* La línea base: el borde inferior de las celdas de la primera fila, seguido de lado a lado */
+.eje { -fx-border-color: transparent transparent -c-linea transparent; -fx-border-width: 0 0 1 0; }
+.columna-mes { -fx-background-radius: 4 4 0 0; -fx-background-color: -c-acento; }
+.mes-valor   { -fx-text-fill: -c-acento-texto; -fx-font-family: "Segoe UI Semibold"; }
+/* El mes y, a su lado, «en curso»: son Text dentro de un TextFlow, por eso -fx-fill y no -fx-text-fill.
+   La cursiva se reserva para los datos provisionales (README, «Sistema visual») */
+.mes-nombre   { -fx-font-family: "Segoe UI Semibold"; -fx-font-size: 1em; -fx-fill: -c-texto; }
+.mes-en-curso { -fx-font-family: "Segoe UI"; -fx-font-style: italic; -fx-font-size: 0.93em; -fx-fill: -c-texto-secundario; }
+.mes-detalle { -fx-text-fill: -c-texto-secundario; -fx-font-size: 0.93em; }
+/* diferencia con el mes anterior, dentro de la columna: más horas en naranja de gasto, menos en verde */
+.diferencia-mas   { -fx-text-fill: -c-acento-texto; -fx-font-family: "Segoe UI Semibold"; -fx-font-size: 0.93em; }
+.diferencia-menos { -fx-text-fill: -c-exito; -fx-font-family: "Segoe UI Semibold"; -fx-font-size: 0.93em; }
+/* «Top: Ropa · 46 %» bajo cada columna: destacado, en el color de texto, 14 px seminegrita, sin fondos */
+.mes-top { -fx-text-fill: -c-texto; -fx-font-family: "Segoe UI Semibold"; -fx-font-size: 1em; }

@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  estadisticas.fxml · Pantalla Estadísticas.
+  Estructura: cabecera · lo que destaca + balance · lo que aprendes de tus compras ·
+              3 indicadores del mes · frase de reflexión · gráfico por categoría + horas por mes
+-->
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressBar?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.timpact.controller.EstadisticasController" styleClass="pantalla">
+
+   <!-- Cabecera -->
+   <VBox styleClass="cabecera">
+      <Label text="Estadísticas" styleClass="titulo-pagina"/>
+      <Label text="Tus compras en horas de trabajo, de un vistazo." styleClass="subtitulo" wrapText="true" minHeight="-Infinity"/>
+   </VBox>
+
+   <!-- Estado vacío: todavía no hay compras ni descartes -->
+   <VBox fx:id="panelVacio" styleClass="tarjeta, vacio">
+      <Label text="Aún no hay datos que mostrar" styleClass="titulo-seccion"/>
+      <Label text="Cuando registres compras o descartes deseos, aquí verás en qué se va tu tiempo."
+             styleClass="explicacion" wrapText="true" minHeight="-Infinity"/>
+      <Button text="Ir a la Calculadora" onAction="#onIrCalculadora" styleClass="boton, boton-primario">
+         <VBox.margin><Insets top="8"/></VBox.margin>
+      </Button>
+   </VBox>
+
+   <VBox fx:id="panelContenido" styleClass="grupo-amplio">
+
+      <!-- Lo que destaca: sin caja, como un encabezado. El título (20 px) y UNA frase de 16 px, la
+           conclusión más relevante (DescubrimientoService), con su cifra o su nombre en el color de su
+           significado. Sin datos suficientes, la sección no se ve -->
+      <VBox fx:id="seccionDescubrimiento" styleClass="seccion-titulada">
+         <Label text="Lo que destaca" styleClass="titulo-bloque"/>
+         <VBox fx:id="conclusiones" styleClass="conclusiones"/>
+      </VBox>
+
+      <!-- PATRÓN DE TARJETA (Balance, Deseos que descartas, Por qué compras y ¿Valió la pena?):
+           título (16 px seminegrita) → frase gris que aclara (13 px) → el dato con su barra → línea gris
+           de datos (13 px) → línea de 1 px → conclusión en el color de texto (15 px seminegrita) -->
+
+      <!-- Balance de decisiones a todo el ancho: recuperadas y gastadas en dos columnas (etiqueta principal
+           de 15 px, cifra, barra y su línea de datos: «de 9 deseos descartados», «de 10 compras») y debajo
+           el progreso en positivo -->
+      <VBox styleClass="tarjeta, balance">
+         <Label text="Balance de decisiones" styleClass="nombre-dato" wrapText="true" minHeight="-Infinity"/>
+         <Label text="Las horas que te quedas al descartar deseos y las que van a tus compras."
+                styleClass="subtitulo-tarjeta" wrapText="true" minHeight="-Infinity"/>
+         <HBox styleClass="balance-columnas">
+            <VBox styleClass="balance-columna" HBox.hgrow="ALWAYS">
+               <Label text="Recuperadas" styleClass="etiqueta-principal"/>
+               <Label fx:id="lblBalanceRecuperadas" styleClass="dato, tono-positivo" minWidth="-Infinity"/>
+               <ProgressBar fx:id="barraRecuperadas" styleClass="barra-balance, barra-recuperada" maxWidth="Infinity"/>
+               <Label fx:id="lblRecuperadasDatos" styleClass="linea-datos" wrapText="true" minHeight="-Infinity"/>
+            </VBox>
+            <VBox styleClass="balance-columna" HBox.hgrow="ALWAYS">
+               <Label text="Gastadas" styleClass="etiqueta-principal"/>
+               <Label fx:id="lblBalanceGastadas" styleClass="dato, tono-gasto" minWidth="-Infinity"/>
+               <ProgressBar fx:id="barraGastadas" styleClass="barra-balance, barra-gastada" maxWidth="Infinity"/>
+               <Label fx:id="lblGastadasDatos" styleClass="linea-datos" wrapText="true" minHeight="-Infinity"/>
+            </VBox>
+         </HBox>
+         <Region styleClass="separador-frase"/>
+         <!-- en positivo: «Has recuperado el 40 % de lo que has gastado.» -->
+         <Label fx:id="lblBalanceProgreso" styleClass="conclusion-tarjeta"
+                wrapText="true" minHeight="-Infinity" maxWidth="Infinity"/>
+      </VBox>
+
+      <!-- Lo que aprendes de tus compras: arriba, la métrica principal (deseos que descartas) y los
+           motivos; debajo, a todo el ancho, las valoraciones en dos columnas como el Balance. Cada tarjeta
+           enseña su estado vacío hasta tener 3 datos (AprendizajeService) -->
+      <VBox styleClass="seccion-titulada">
+         <Label text="Lo que aprendes de tus compras" styleClass="titulo-bloque" wrapText="true" minHeight="-Infinity"/>
+         <GridPane fx:id="filaAprendizaje" styleClass="fila-paneles, fila-aprendizaje">
+            <columnConstraints>
+               <ColumnConstraints percentWidth="50"/>
+               <ColumnConstraints percentWidth="50"/>
+            </columnConstraints>
+            <!-- Cada tarjeta tiene sus datos y su estado vacío. Sin datos suficientes, la tarjeta se apaga
+                 (.tarjeta-vacia: más pequeña, título en gris) y solo dice cuánto falta, con una barra corta -->
+            <VBox fx:id="tarjetaDescartes" styleClass="tarjeta, indicador" GridPane.columnIndex="0" GridPane.valignment="TOP">
+               <Label text="Deseos que descartas" styleClass="nombre-dato" wrapText="true" minHeight="-Infinity"/>
+               <VBox fx:id="datosDescartes" styleClass="indicador-datos">
+                  <Label text="De los deseos que has decidido, los que no compraste." styleClass="subtitulo-tarjeta" wrapText="true" minHeight="-Infinity"/>
+                  <Label fx:id="lblPorcentajeDescartes" styleClass="dato, tono-positivo"/>
+                  <ProgressBar fx:id="barraDescartes" styleClass="barra-fina, barra-recuperada" maxWidth="Infinity"/>
+                  <Label fx:id="lblDecisiones" styleClass="linea-datos" wrapText="true" minHeight="-Infinity"/>
+                  <Region styleClass="separador-frase"/>
+                  <!-- una frase de su tramo de porcentaje, en positivo en todos -->
+                  <Label fx:id="lblFraseDescartes" styleClass="conclusion-tarjeta" wrapText="true" minHeight="-Infinity"/>
+               </VBox>
+               <VBox fx:id="vacioDescartes" styleClass="indicador-vacio">
+                  <Label fx:id="lblFaltanDescartes" styleClass="explicacion" wrapText="true" minHeight="-Infinity"/>
+                  <ProgressBar fx:id="barraFaltanDescartes" styleClass="barra-fina, barra-falta"/>
+               </VBox>
+            </VBox>
+            <VBox fx:id="tarjetaPorQue" styleClass="tarjeta, indicador" GridPane.columnIndex="1" GridPane.valignment="TOP">
+               <Label text="Por qué compras" styleClass="nombre-dato" wrapText="true" minHeight="-Infinity"/>
+               <!-- El patrón de tarjeta: subtítulo gris de 13 px; filas con la etiqueta de 14 px (ancho fijo,
+                    «…» y ayuda si es larga), la barra y «21 h 20 min · 100 %» en seminegrita; la línea de
+                    datos; y, tras una línea de 1 px, la conclusión de 15 px en seminegrita. 16 px antes de
+                    las barras, 8 px entre filas. Como mucho 5 motivos: el resto, en «Otros» -->
+               <VBox fx:id="datosPorQue" styleClass="indicador-datos, datos-porque">
+                  <Label text="Horas de trabajo que van a cada motivo." styleClass="subtitulo-tarjeta" wrapText="true" minHeight="-Infinity"/>
+                  <GridPane fx:id="barrasMotivo" styleClass="barras-motivo">
+                     <columnConstraints>
+                        <ColumnConstraints/>
+                        <ColumnConstraints hgrow="ALWAYS" minWidth="40"/>
+                        <ColumnConstraints halignment="RIGHT"/>
+                     </columnConstraints>
+                  </GridPane>
+                  <!-- «8 compras con motivo y 2 sin indicar» -->
+                  <Label fx:id="lblMotivosDatos" styleClass="linea-datos" wrapText="true" minHeight="-Infinity"/>
+                  <Region styleClass="separador-frase"/>
+                  <Label fx:id="lblFrasePorQue" styleClass="conclusion-tarjeta" wrapText="true" minHeight="-Infinity"/>
+               </VBox>
+               <VBox fx:id="vacioPorQue" styleClass="indicador-vacio">
+                  <Label fx:id="lblFaltanPorQue" styleClass="explicacion" wrapText="true" minHeight="-Infinity"/>
+                  <ProgressBar fx:id="barraFaltanPorQue" styleClass="barra-fina, barra-falta"/>
+               </VBox>
+            </VBox>
+            <!-- Dos columnas, como el Balance: las que volverías a comprar (azul) y las que no (naranja, las
+                 horas que no compensaron). En cada una, el porcentaje (las dos suman 100), «3 compras ·
+                 ≈ 1,2 semanas de trabajo» y una barra fina. Debajo, cuántas hay valoradas y sin valorar y,
+                 tras la línea, cuánto tiempo hay en compras que no te convencieron -->
+            <VBox fx:id="tarjetaValio" styleClass="tarjeta, indicador" GridPane.columnIndex="0" GridPane.rowIndex="1"
+                  GridPane.columnSpan="2" GridPane.valignment="TOP">
+               <Label text="¿Valió la pena?" styleClass="nombre-dato" wrapText="true" minHeight="-Infinity"/>
+               <VBox fx:id="datosValio" styleClass="indicador-datos, datos-valio">
+                  <Label text="De las compras que has valorado, las que volverías a comprar y las que no."
+                         styleClass="subtitulo-tarjeta" wrapText="true" minHeight="-Infinity"/>
+                  <HBox styleClass="balance-columnas">
+                     <VBox styleClass="balance-columna" HBox.hgrow="ALWAYS" prefWidth="0" maxWidth="Infinity">
+                        <Label text="Volverías a comprarlas" styleClass="etiqueta-principal" wrapText="true" minHeight="-Infinity"/>
+                        <Label fx:id="lblPorcentajeVolverias" styleClass="dato, tono-marca" minWidth="-Infinity"/>
+                        <Label fx:id="lblVolveriasTexto" styleClass="explicacion" wrapText="true" minHeight="-Infinity"/>
+                        <ProgressBar fx:id="barraVolverias" styleClass="barra-fina, barra-volverias" maxWidth="Infinity"/>
+                     </VBox>
+                     <VBox styleClass="balance-columna" HBox.hgrow="ALWAYS" prefWidth="0" maxWidth="Infinity">
+                        <Label text="No volverías a comprarlas" styleClass="etiqueta-principal" wrapText="true" minHeight="-Infinity"/>
+                        <Label fx:id="lblPorcentajeNoVolverias" styleClass="dato, tono-gasto" minWidth="-Infinity"/>
+                        <Label fx:id="lblNoVolveriasTexto" styleClass="explicacion" wrapText="true" minHeight="-Infinity"/>
+                        <ProgressBar fx:id="barraNoVolverias" styleClass="barra-fina, barra-gastada" maxWidth="Infinity"/>
+                     </VBox>
+                  </HBox>
+                  <Label fx:id="lblValoradas" styleClass="linea-datos" wrapText="true" minHeight="-Infinity"/>
+                  <Region styleClass="separador-frase"/>
+                  <Label fx:id="lblFraseValio" styleClass="conclusion-tarjeta" wrapText="true" minHeight="-Infinity"/>
+               </VBox>
+               <VBox fx:id="vacioValio" styleClass="indicador-vacio">
+                  <Label fx:id="lblFaltanValio" styleClass="explicacion" wrapText="true" minHeight="-Infinity"/>
+                  <ProgressBar fx:id="barraFaltanValio" styleClass="barra-fina, barra-falta"/>
+               </VBox>
+            </VBox>
+         </GridPane>
+      </VBox>
+
+      <!-- Este mes, en una sola tarjeta con tres columnas separadas por líneas finas, como el resumen de
+           Compras: título neutro, cifra en su color y UNA línea de apoyo en gris. Los totales (recuperadas y
+           gastadas) solo están en el Balance, y los euros del mes, en Compras: aquí no se repiten -->
+      <HBox styleClass="tarjeta, resumen-franja, franja-mes">
+         <VBox styleClass="resumen-dato" HBox.hgrow="ALWAYS">
+            <Label text="Horas gastadas este mes" styleClass="nombre-dato" wrapText="true" minHeight="-Infinity"/>
+            <Label fx:id="lblHorasMes" styleClass="dato, tono-gasto" minWidth="-Infinity"/>
+            <!-- su única línea: la comparación con los mismos días del mes anterior -->
+            <Label fx:id="lblTendencia" styleClass="ayuda" wrapText="true" minHeight="-Infinity"/>
+         </VBox>
+         <Region styleClass="resumen-separador"/>
+         <VBox styleClass="resumen-dato" HBox.hgrow="ALWAYS">
+            <Label text="Horas recuperadas este mes" styleClass="nombre-dato" wrapText="true" minHeight="-Infinity"/>
+            <Label fx:id="lblRecuperadas" styleClass="dato, tono-positivo" minWidth="-Infinity"/>
+            <Label fx:id="lblRecuperadasTexto" styleClass="ayuda" wrapText="true" minHeight="-Infinity"/>
+            <!-- si en esos días del mes anterior también recuperaste horas: más, en verde; menos, en naranja -->
+            <Label fx:id="lblTendenciaRecuperadas" styleClass="ayuda" wrapText="true" minHeight="-Infinity"/>
+         </VBox>
+         <Region styleClass="resumen-separador"/>
+         <VBox styleClass="resumen-dato" HBox.hgrow="ALWAYS">
+            <Label text="Compras registradas este mes" styleClass="nombre-dato" wrapText="true" minHeight="-Infinity"/>
+            <Label fx:id="lblComprasMes" styleClass="dato" minWidth="-Infinity"/>
+            <Label fx:id="lblComprasTexto" styleClass="ayuda" wrapText="true" minHeight="-Infinity"/>
+         </VBox>
+      </HBox>
+
+      <!-- Dónde se van tus horas: título de bloque y, de subtítulo, la frase de reflexión en azul -->
+      <VBox styleClass="seccion-titulada">
+         <VBox styleClass="cabecera-bloque">
+            <Label text="Dónde se van tus horas" styleClass="titulo-bloque" wrapText="true" minHeight="-Infinity"/>
+            <Label fx:id="lblReflexion" styleClass="frase-intencion, tono-marca" wrapText="true" minHeight="-Infinity"/>
+         </VBox>
+
+      <!-- Gráficos (se dibujan desde el controlador). Pulsar una categoría abre Compras filtrada -->
+      <GridPane fx:id="filaGraficos" styleClass="fila-paneles">
+         <columnConstraints>
+            <ColumnConstraints percentWidth="50"/>
+            <ColumnConstraints percentWidth="50"/>
+         </columnConstraints>
+         <VBox styleClass="tarjeta, grafico" GridPane.columnIndex="0">
+            <VBox styleClass="cabecera">
+               <Label text="Horas por categoría" styleClass="nombre-dato" wrapText="true" minHeight="-Infinity"/>
+               <Label fx:id="lblPulsaCategoria" text="Pulsa una categoría para ver sus compras."
+                      styleClass="explicacion" wrapText="true" minHeight="-Infinity"/>
+            </VBox>
+            <!-- FlowPane: gráfico y leyenda en fila; si la ventana es estrecha, la leyenda baja debajo -->
+            <FlowPane fx:id="zonaDonut" styleClass="donut-zona" VBox.vgrow="ALWAYS"/>
+            <!-- qué compras entran en el gráfico (todo el historial), dato suelto sin punto:
+                 «Incluye las 12 compras de todo tu historial» -->
+            <Label fx:id="lblAlcanceCategorias" styleClass="linea-datos" wrapText="true" minHeight="-Infinity"/>
+         </VBox>
+         <!-- Horas por mes: columnas que parten de cero, con el valor encima, el mes, sus jornadas y la
+              categoría con más horas debajo, y la diferencia entre meses cerrados (HorasPorMesService).
+              Se dibujan desde el controlador -->
+         <VBox styleClass="tarjeta, grafico" GridPane.columnIndex="1">
+            <Label text="Horas de trabajo en compras por mes" styleClass="nombre-dato" wrapText="true" minHeight="-Infinity"/>
+            <Label text="Los tres últimos meses, en horas de trabajo." styleClass="explicacion" wrapText="true" minHeight="-Infinity"/>
+            <GridPane fx:id="columnasMes" styleClass="columnas-mes" VBox.vgrow="ALWAYS"/>
+            <Label fx:id="lblFraseMeses" styleClass="texto" wrapText="true" minHeight="-Infinity"/>
+         </VBox>
+      </GridPane>
+      </VBox>
+   </VBox>
+</VBox>

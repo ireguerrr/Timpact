@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  main.fxml · Ventana principal: menú lateral + zona donde se cargan las pantallas.
+  Los iconos del menú son trazados SVG de 24×24 reducidos a 18 px.
+  El Rectangle transparente fija el tamaño del icono (como el viewBox del SVG).
+-->
+
+<?import com.timpact.util.LogoTimpact?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.Group?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.MenuButton?>
+<?import javafx.scene.control.RadioMenuItem?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Tooltip?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Rectangle?>
+<?import javafx.scene.shape.SVGPath?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.timpact.controller.MainController">
+
+   <!-- MENÚ LATERAL -->
+   <left>
+      <!-- El menú va dentro de un ScrollPane: si la ventana es más baja que el menú (escalado de
+           Windows alto en un portátil), aparece una barra fina en vez de quedar el botón de tema
+           fuera de la ventana. Con sitio suficiente se ve igual que siempre (fitToHeight). -->
+      <ScrollPane fx:id="desplazamientoLateral" styleClass="lateral-desplazamiento" fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER">
+      <VBox fx:id="lateral" styleClass="lateral">
+
+         <!-- Logo + nombre -->
+         <HBox styleClass="marca">
+            <StackPane styleClass="marca-logo">
+               <!-- Logo vectorial leído de img/timpact-logo.svg (LogoTimpact): nítido con cualquier
+                    tamaño y escalado de Windows; mide lo que diga .marca-logo en base.css -->
+               <LogoTimpact/>
+            </StackPane>
+            <VBox>
+               <Label text="Timpact" styleClass="marca-nombre"/>
+               <!-- minHeight = USE_PREF_SIZE: en ventanas bajas el texto no se encoge (y se cortaría con «…»);
+                    el que cede es el hueco flexible de debajo de la navegación -->
+               <!-- en dos líneas equilibradas: «El impacto» / «de tu tiempo» (sin dejar «tiempo» solo) -->
+               <Label text="El impacto&#10;de tu tiempo" styleClass="marca-lema" minHeight="-Infinity"/>
+            </VBox>
+         </HBox>
+
+         <!-- Navegación -->
+         <VBox styleClass="navegacion">
+            <Button fx:id="btnCalculadora" text="Calculadora" onAction="#onIrCalculadora" styleClass="nav" maxWidth="Infinity">
+               <graphic><Group><Rectangle width="18" height="18" fill="TRANSPARENT"/><SVGPath styleClass="icono" content="M4.5 2.25h9a1.5 1.5 0 0 1 1.5 1.5v10.5a1.5 1.5 0 0 1-1.5 1.5h-9a1.5 1.5 0 0 1-1.5-1.5V3.75a1.5 1.5 0 0 1 1.5-1.5zM6 5.25h6M6 9h.01M9 9h.01M12 9h.01M6 12h.01M9 12h.01M12 12h.01"/></Group></graphic>
+            </Button>
+            <Button fx:id="btnCompras" text="Compras" onAction="#onIrCompras" styleClass="nav" maxWidth="Infinity">
+               <graphic><Group><Rectangle width="18" height="18" fill="TRANSPARENT"/><SVGPath styleClass="icono" content="M4.5 5.25h11.25l-1.12 6.75h-9zM4.5 5.25L3.75 2.25H1.5M6 15a.75.75 0 0 0 1.5 0a.75.75 0 0 0-1.5 0M12.75 15a.75.75 0 0 0 1.5 0a.75.75 0 0 0-1.5 0"/></Group></graphic>
+            </Button>
+            <!-- Deseos lleva a la derecha el distintivo «2 listos» (MainController); no se puede pulsar
+                 aparte: el clic pasa al botón -->
+            <StackPane alignment="CENTER_RIGHT">
+               <Button fx:id="btnDeseos" text="Deseos" onAction="#onIrDeseos" styleClass="nav" maxWidth="Infinity">
+                  <graphic><Group><Rectangle width="18" height="18" fill="TRANSPARENT"/><SVGPath styleClass="icono" content="M15.6 3.45a4.12 4.12 0 0 0-5.85 0L9 4.2l-.75-.75a4.14 4.14 0 0 0-5.85 5.85l.75.75L9 15.75l5.85-5.7.75-.75a4.12 4.12 0 0 0 0-5.85z"/></Group></graphic>
+               </Button>
+               <Label fx:id="lblDeseosListos" styleClass="distintivo-deseos" mouseTransparent="true" visible="false">
+                  <StackPane.margin><Insets right="10"/></StackPane.margin>
+               </Label>
+            </StackPane>
+            <Button fx:id="btnEstadisticas" text="Estadísticas" onAction="#onIrEstadisticas" styleClass="nav" maxWidth="Infinity">
+               <graphic><Group><Rectangle width="18" height="18" fill="TRANSPARENT"/><SVGPath styleClass="icono" content="M3 15V7.5M7.5 15V3M12 15V9.75M16.5 15H1.5"/></Group></graphic>
+            </Button>
+            <Button fx:id="btnPerfil" text="Perfil" onAction="#onIrPerfil" styleClass="nav" maxWidth="Infinity">
+               <graphic><Group><Rectangle width="18" height="18" fill="TRANSPARENT"/><SVGPath styleClass="icono" content="M6 6a3 3 0 0 0 6 0a3 3 0 0 0-6 0M3 15.75a6 6 0 0 1 12 0"/></Group></graphic>
+            </Button>
+         </VBox>
+
+         <!-- Empuja lo siguiente hacia abajo (en la web: margin-top: auto) -->
+         <Region VBox.vgrow="ALWAYS" minHeight="0"/>
+
+         <!-- El único aviso de privacidad de la app: aquí se ve desde todas las pantallas -->
+         <HBox styleClass="nota-lateral">
+            <Group><Rectangle width="15" height="15" fill="TRANSPARENT"/><SVGPath styleClass="icono, icono-15" content="M4.38 6.25h6.25a1.25 1.25 0 0 1 1.25 1.25v4.38a1.25 1.25 0 0 1-1.25 1.25H4.38a1.25 1.25 0 0 1-1.25-1.25V7.5a1.25 1.25 0 0 1 1.25-1.25zM5 6.25V4.38a2.5 2.5 0 0 1 5 0v1.88"/></Group>
+            <Label text="Todo queda en este ordenador, sin cuentas ni conexión a internet." wrapText="true" minHeight="-Infinity"/>
+         </HBox>
+
+         <!-- Tema: Automático (sigue a Windows), Claro u Oscuro. Se guarda con Preferences (Tema.java) -->
+         <MenuButton fx:id="btnTema" text="Automático" styleClass="boton, boton-fantasma, boton-tema" maxWidth="Infinity">
+            <tooltip><Tooltip text="Tema de la aplicación"/></tooltip>
+            <graphic><Group><Rectangle width="13" height="13" fill="TRANSPARENT"/><SVGPath fx:id="iconoTema" styleClass="icono, icono-13"/></Group></graphic>
+            <items>
+               <RadioMenuItem fx:id="itemTemaAutomatico" text="Automático (como Windows)" onAction="#onTemaAutomatico"/>
+               <RadioMenuItem fx:id="itemTemaClaro" text="Claro" onAction="#onTemaClaro"/>
+               <RadioMenuItem fx:id="itemTemaOscuro" text="Oscuro" onAction="#onTemaOscuro"/>
+            </items>
+         </MenuButton>
+      </VBox>
+      </ScrollPane>
+   </left>
+
+   <!-- CONTENIDO -->
+   <!-- La pantalla elegida se carga dentro de «contenido». El ScrollPane permite bajar si la pantalla es
+        más alta que la ventana; «envoltorio» mide como mínimo el alto visible (lo ajusta MainController),
+        así las tablas pueden crecer hasta el borde inferior. «contenido» tiene un ancho máximo (base.css)
+        y se centra en las ventanas anchas. Los avisos van dentro de cada pantalla, en su bandeja
+        (util.BandejaAvisos), justo debajo del título y el subtítulo -->
+   <center>
+      <VBox styleClass="zona-central" alignment="TOP_CENTER">
+         <ScrollPane fx:id="desplazamiento" fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+            <VBox fx:id="envoltorio" alignment="TOP_CENTER">
+               <StackPane fx:id="contenido" styleClass="contenido" alignment="TOP_LEFT" VBox.vgrow="ALWAYS"/>
+            </VBox>
+         </ScrollPane>
+      </VBox>
+   </center>
+
+   <!-- Aviso de deseos listos: un banner de la ventana, no de una pantalla. MainController lo pone en la
+        bandeja de avisos de la pantalla abierta (oculto si no hay deseos listos; en Deseos no hace falta).
+        El reloj, en el violeta de los deseos: el mismo SVG, tamaño y alineado que el de la nota de las
+        72 horas de Deseos -->
+   <fx:define>
+      <HBox fx:id="avisoDeseos" styleClass="aviso-deseos, caja-info">
+         <VBox styleClass="aviso-deseos-icono">
+            <Group><Rectangle width="18" height="18" fill="TRANSPARENT"/>
+               <SVGPath styleClass="icono" content="M2.25 9a6.75 6.75 0 1 0 13.5 0a6.75 6.75 0 1 0-13.5 0M9 5.25V9l2.25 1.5"/></Group>
+         </VBox>
+         <VBox styleClass="aviso-deseos-textos" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+            <Label fx:id="lblAvisoDeseosTitulo" styleClass="frase-intencion" wrapText="true" minHeight="-Infinity"/>
+            <Label fx:id="lblAvisoDeseos" styleClass="explicacion" wrapText="true" minHeight="-Infinity"/>
+         </VBox>
+         <Button fx:id="btnVerDeseos" text="Ver mis deseos" onAction="#onVerDeseosListos"
+                 styleClass="enlace" minWidth="-Infinity"/>
+         <Button fx:id="btnCerrarAviso" onAction="#onCerrarAvisoDeseos" styleClass="boton-fila-eliminar" minWidth="-Infinity">
+            <graphic><Group><Rectangle width="14" height="14" fill="TRANSPARENT"/>
+               <SVGPath styleClass="icono" content="M3 3l8 8M11 3l-8 8"/></Group></graphic>
+            <tooltip><Tooltip text="Cerrar aviso"/></tooltip>
+         </Button>
+      </HBox>
+   </fx:define>
+</BorderPane>

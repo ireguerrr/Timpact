@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Logo de Timpact: ÚNICA fuente del logo (menú lateral, iconos de la ventana y Timpact.ico).
+  La app lee el atributo «d» y la clase de cada <path> (LogoTimpact.java); los colores y el grosor
+  se los pone base.css según la clase. Los fill/stroke de aquí solo sirven para ver el archivo
+  en un navegador o un editor.
+  Lienzo de 256 x 256, sin fondo: un anillo de progreso (radio 104, trazo 22) azul con un cuarto
+  naranja de las 12 a las 3, y una T azul en el centro. Significado: «un trozo de tu tiempo se va
+  en una compra».
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- tres cuartos del anillo, de las 3 a las 12 pasando por las 6 y las 9 (solo trazo) -->
+  <path class="logo-anillo" fill="none" stroke="#3A74A8" stroke-width="22"
+        d="M232 128A104 104 0 1 1 128 24"/>
+  <!-- el cuarto naranja, de las 12 a las 3: el trozo de tiempo que se va en la compra -->
+  <path class="logo-cuarto" fill="none" stroke="#D9822B" stroke-width="22"
+        d="M128 24A104 104 0 0 1 232 128"/>
+  <!-- la T: barra de 96 x 26 y palo de 26 de ancho, centrada en el anillo -->
+  <path class="logo-t" fill="#3A74A8"
+        d="M80 80H176V106H141V180H115V106H80Z"/>
+</svg>

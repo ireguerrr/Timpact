@@ -1,0 +1,87 @@
+/*
+   tema-claro.css: SOLO COLORES del tema claro (las reglas están en base.css).
+
+   Reglas del color (iguales en los dos temas). Cada color tiene un solo significado:
+     - Azul de la marca (-c-principal): enlaces, foco, el botón principal de cada pantalla,
+       «Lo compro» / «Lo compré», horas calculadas y frases de reflexión.
+     - Naranja (-c-acento-texto): gasto, un único naranja para textos y cifras (4,5:1 o más sobre el
+       blanco y el fondo de la ventana). Las barras de gasto, en su naranja más claro (-c-acento).
+       Ningún marrón, arena ni beige.
+     - Variación mensual: verde (-c-exito) si el cambio es favorable y el naranja de texto
+       (-c-acento-texto) si no. El rojo (-c-peligro) solo para borrar y para los errores.
+     - Cada cifra va del mismo color que la etiqueta que la nombra: gasto en naranja,
+       recuperado en verde, marca en azul y neutro en el color de texto.
+     - Violeta (-c-deseo-*): el deseo y nada más. «Listo para decidir», el distintivo del menú, el
+       aviso de deseos listos, el botón «Añadir a la lista de deseos» y la barra de la pausa. Así el
+       naranja significa solo gasto.
+     - Verde (-c-exito): ganar o recuperar horas (y «Descartar», que las suma). Nada más: las
+       confirmaciones van en azul.
+     - Rojo (-c-peligro): eliminar y errores.
+     - Superficies planas en tres niveles: fondo de la ventana, tarjetas y paneles (con borde de
+       1 px) y cajas informativas (con el azul suave de la marca y su borde); las tablas usan superficie 2 en cabeceras y totales.
+   ContrasteTemaTest comprueba que todos los textos llegan a 4,5:1 sobre sus fondos y que barras,
+   bordes de campos y la barra de la pausa llegan a 3:1.
+*/
+.root {
+    -c-fondo:           #F4F5F7;   /* fondo de la ventana                          */
+    -c-superficie:      #FFFFFF;   /* tarjetas, paneles, campos y tablas           */
+    -c-superficie-2:    #F1F3F6;   /* cabeceras de tabla y filas de totales        */
+    -c-franja-marca:    #E4EDF6;   /* franja de la Calculadora y todas las cajas de aviso */
+    -c-franja-marca-borde: #BFD2E6;
+    -c-franja-marca-separador: #5E87AE;   /* 3,2:1 con su franja               */
+    -c-franja-exito:    #E5F2EA;   /* franja de equivalencia de Deseos             */
+    -c-franja-exito-borde: #BDDCC9;
+    -c-franja-exito-separador: #58936F;   /* 3,1:1 con su franja               */
+    -c-lateral:         #F4F5F7;   /* menú lateral: el mismo fondo que la ventana  */
+    -c-suave:           #ECEFF3;   /* hover                                        */
+    -c-linea:           #E2E5EA;   /* bordes de 1 px y separadores                 */
+    -c-texto:           #1D2430;
+    -c-texto-secundario: #3E4855;  /* GRIS DE APOYO: subtítulos, explicaciones y ayudas */
+    -c-texto-suave:     #4A5462;   /* solo iconos y flechas                        */
+    -c-placeholder:     #6B7480;   /* ejemplos dentro de los campos (4,7:1 en blanco) */
+    -c-borde-campo:     #8296A6;   /* borde de los campos (3:1, como los botones)  */
+
+    -c-principal:       #2F5F8A;   /* el azul de la marca                          */
+    -c-principal-hover: #234A6C;
+    -c-sobre-principal: #FFFFFF;
+    -c-nav-activo:      #E6EEF6;   /* opción activa del menú                       */
+    -c-fila-sel:        #E6EEF6;   /* fila seleccionada (con barra de 3 px de la marca) */
+    -c-fila-hover:      #F3F6F9;
+    -c-halo:            rgba(47, 95, 138, 0.18);   /* anillo de foco de los campos */
+
+    /* Significado */
+    -c-acento:          #D97D2E;   /* barras de gasto y de los gráficos (3:1 con el blanco) */
+    -c-acento-texto:    #B85000;   /* gasto: 5,0:1 en blanco y 4,6:1 en el fondo de la ventana */
+    -c-deseo-fondo:     #E9E1F5;   /* deseo pendiente de tu decisión (violeta)     */
+    -c-deseo-texto:     #4B2E83;
+    -c-deseo-icono:     #6E4FA3;   /* reloj del aviso de deseos listos             */
+    -c-pausa-pista:     #D3D9E0;   /* barra de la pausa de 72 h: lo que falta      */
+    -c-pausa-relleno:   #7A5BB5;   /* lo que ya ha pasado (3:1 con la pista)       */
+    -c-exito:           #1F6B45;   /* recuperado y descartar                       */
+    -c-peligro:         #A2362F;   /* eliminar y errores                           */
+    -c-peligro-borde:   #C9898A;
+    -c-aviso-exito-fondo: #E6EEF6;   /* confirmaciones: azul de la marca muy suave */
+    -c-aviso-error-fondo: #F8E8E9;
+
+    /* GRÁFICO DE CATEGORÍAS: azules, azul petróleo y grises (sin marrones ni naranja, que es el gasto).
+       Se distinguen por el tono y, sobre todo, por la luminosidad: van alternando uno oscuro y uno claro,
+       así se separan también para quien no distingue bien los colores. Todos llegan a 3:1 con la tarjeta.
+       El 6, gris, es siempre «Otras» */
+    -c-serie-1: #1F4E79; -c-serie-2: #3B8BC2; -c-serie-3: #0E6B66;
+    -c-serie-4: #2A9D8F; -c-serie-5: #5C6B7A; -c-serie-6: #8A96A3;
+
+    /* COLORES DE ACCIÓN: el mismo tipo de acción tiene el mismo color en todas las pantallas */
+    /* Botones con relleno sólido y texto blanco (4,5:1 o más). Al pasar el ratón, el relleno algo más oscuro.
+       Azul: la acción principal (Calcular, + Añadir compra, Guardar) y «Lo compro» / «Lo compré».
+       Violeta: «Añadir a la lista de deseos». Verde: «Descartar», que suma horas recuperadas */
+    -c-relleno-comprar:         #2F5F8A;  -c-relleno-comprar-hover:   #234A6C;
+    -c-relleno-desear:          #6E4FA3;  -c-relleno-desear-hover:    #5A3F88;
+    -c-relleno-descartar:       #2E7D57;  -c-relleno-descartar-hover: #236446;
+    -c-sobre-relleno:           #FFFFFF;
+    -c-borde-boton:             #8296A6;   /* borde de los botones secundarios (3:1) */
+
+    /* Colores propios de JavaFX (selección de texto, foco, etc.) */
+    -fx-accent:         #2F5F8A;
+    -fx-focus-color:    #2F5F8A;
+    -fx-faint-focus-color: transparent;
+}

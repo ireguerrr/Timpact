@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  deseos.fxml · Pantalla Lista de deseos.
+  Estructura: cabecera · horas recuperadas · nota de la pausa de reflexión ·
+              tabla + 2 decisiones (o estado vacío) · descartados recientemente
+-->
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.Group?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Hyperlink?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Rectangle?>
+<?import javafx.scene.shape.SVGPath?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.timpact.controller.DeseosController" styleClass="pantalla">
+
+   <!-- Cabecera -->
+   <VBox styleClass="cabecera">
+      <Label text="Lista de deseos" styleClass="titulo-pagina"/>
+      <Label text="Lo que te apetece, con tiempo para pensarlo." styleClass="subtitulo" wrapText="true" minHeight="-Infinity"/>
+   </VBox>
+
+   <!-- Horas recuperadas (suma de los descartados, RN-08), con el mismo formato que el resultado de la
+        Calculadora: una línea «Has recuperado» + las horas (40 px, en verde) y debajo la franja de
+        explicación con los días de trabajo a la izquierda y, en verde, en qué se convierte ese tiempo
+        (EquivalenciasService), las dos a 20 px -->
+   <!-- Las dos tarjetas, con datos y vacía, una encima de otra en el mismo sitio: solo se ve una, pero el
+        hueco mide lo que la más alta, así la página no salta al descartar el primer deseo -->
+   <StackPane fx:id="zonaRecuperado" alignment="TOP_LEFT">
+   <VBox fx:id="cajaRecuperado" styleClass="tarjeta, panel-resultado">
+      <FlowPane styleClass="fila-resultado" hgap="12" rowValignment="BASELINE">
+         <Label text="Has recuperado" styleClass="resultado-texto"/>
+         <Label fx:id="lblRecuperadas" styleClass="dato, tono-positivo" minWidth="-Infinity"/>
+      </FlowPane>
+      <HBox styleClass="fila-equivalencias, franja-exito">
+         <VBox.margin><Insets top="12"/></VBox.margin>
+         <Label fx:id="lblRecuperadasDias" styleClass="frase-intencion, frase-destacada, tono-positivo" minWidth="-Infinity"/>
+         <Region styleClass="separador-vertical" minWidth="-Infinity"/>
+         <Label fx:id="lblRecuperadoFrase" styleClass="frase-intencion, frase-destacada, tono-positivo" wrapText="true"
+                minHeight="-Infinity" HBox.hgrow="ALWAYS"/>
+      </HBox>
+   </VBox>
+   <!-- Sin descartes: la misma tarjeta, neutra (sin verde: aún no es un resultado). La frase a 20 px en
+        seminegrita y, debajo, una línea gris de 14 px -->
+   <VBox fx:id="recuperadoVacio" styleClass="tarjeta, recuperado-vacio">
+      <Label text="Aún no has descartado ningún deseo." styleClass="frase-destacada" wrapText="true" minHeight="-Infinity"/>
+      <Label text="Cada deseo que descartes sumará horas recuperadas." styleClass="texto-gris" wrapText="true" minHeight="-Infinity"/>
+   </VBox>
+   </StackPane>
+
+   <!-- Nota de la pausa de reflexión, caja informativa (el reloj es un icono de estado: la pausa).
+        Completa solo la primera vez (DeseosService.mostrarNotaPausa); después la explicación está en el
+        icono (i) de «Momento de decisión» y en el enlace «Cómo funciona la pausa», que la vuelve a enseñar -->
+   <HBox fx:id="notaPausa" styleClass="nota-pausa, caja-info">
+      <Group><Rectangle width="18" height="18" fill="TRANSPARENT"/>
+         <SVGPath styleClass="icono" content="M2.25 9a6.75 6.75 0 1 0 13.5 0a6.75 6.75 0 1 0-13.5 0M9 5.25V9l2.25 1.5"/></Group>
+      <VBox spacing="4" HBox.hgrow="ALWAYS">
+         <Label fx:id="lblPausaTitulo" styleClass="nota-pausa-titulo" wrapText="true" minHeight="-Infinity"/>
+         <Label fx:id="lblPausaExplicacion" styleClass="explicacion" wrapText="true" minHeight="-Infinity"/>
+      </VBox>
+   </HBox>
+
+   <!-- Va entre la tarjeta de arriba y la tabla: los márgenes negativos dejan 12 px por encima y 16 por
+        debajo en vez de los 24 de la pantalla, para que el enlace se lea como parte de la tabla -->
+   <Hyperlink fx:id="enlacePausa" text="Cómo funciona la pausa" onAction="#onVerNotaPausa" styleClass="enlace, enlace-pausa">
+      <VBox.margin><Insets top="-12" bottom="-8"/></VBox.margin>
+   </Hyperlink>
+
+   <!-- Estado vacío: no hay ningún deseo -->
+   <VBox fx:id="panelVacio" styleClass="tarjeta, vacio">
+      <Label text="Tu lista de deseos está vacía" styleClass="titulo-seccion"/>
+      <Label text="Cuando dudes con un producto en la Calculadora, añádelo a la lista de deseos y aparecerá aquí."
+             styleClass="explicacion" wrapText="true" minHeight="-Infinity"/>
+      <Button text="Ir a la Calculadora" onAction="#onIrCalculadora" styleClass="boton, boton-primario">
+         <VBox.margin><Insets top="8"/></VBox.margin>
+      </Button>
+   </VBox>
+
+   <!-- Tabla de deseos + decisiones. Sin VBox.vgrow: con pocos deseos, la tabla se encoge y lo de
+        debajo sube justo detrás, sin reservar el alto que sobra -->
+   <VBox fx:id="panelContenido" styleClass="grupo">
+      <!-- La tabla mide lo que sus filas (hasta Tablas.MAX_FILAS_TABLA, como en Compras) y,
+           justo debajo de la última, va la fila de totales -->
+      <VBox styleClass="tarjeta, tarjeta-tabla" minWidth="0" maxHeight="-Infinity">
+         <TableView fx:id="tabla" minWidth="0">
+            <columns>
+               <!-- minWidth: lo que necesita el contenido habitual sin cortarse; lo que sobra se reparte (Tablas.anchosColumnas) -->
+               <TableColumn fx:id="colNombre" text="Producto" minWidth="150"/>
+               <TableColumn fx:id="colCategoria" text="Categoría" minWidth="120"/>
+               <TableColumn fx:id="colPrecio" text="Precio" minWidth="72"/>
+               <TableColumn fx:id="colTiempo" text="Tiempo" minWidth="135"/>
+               <!-- minWidth: «Listo para decidir» (con su icono) nunca se corta -->
+               <TableColumn fx:id="colDecision" text="Momento de decisión" minWidth="255"/>
+               <TableColumn fx:id="colEliminar"/>
+            </columns>
+         </TableView>
+         <!-- Totales de la lista: euros bajo Precio y horas bajo Tiempo (Tablas.alinearConColumnas) -->
+         <HBox fx:id="filaTotales" styleClass="fila-totales">
+            <Label fx:id="lblTotalTexto" styleClass="total-texto"/>
+            <Label fx:id="lblTotalEuros" styleClass="total-euros"/>
+            <Label fx:id="lblTotalTiempo" styleClass="total-tiempo"/>
+         </HBox>
+      </VBox>
+
+      <!-- Las dos decisiones: botón con su color de acción y su ayuda debajo (solo hasta la
+           primera decisión; después, en el tooltip). Sin tarjetas. Eliminar: con la «×» de cada fila -->
+      <GridPane styleClass="decisiones">
+         <columnConstraints>
+            <ColumnConstraints percentWidth="50"/>
+            <ColumnConstraints percentWidth="50"/>
+         </columnConstraints>
+         <!-- Cada botón dice sobre qué deseo actúa («Lo compré: Teclado mecánico»). Sin deseo elegido
+              están desactivados, y la ayuda «Selecciona un deseo» va en su caja: un botón desactivado
+              no enseña su propia ayuda -->
+         <VBox fx:id="decisionComprar" styleClass="decision" GridPane.columnIndex="0" GridPane.valignment="TOP">
+            <Button fx:id="btnComprado" text="Lo compré" onAction="#onLoCompre"
+                    styleClass="boton, boton-comprar" maxWidth="Infinity"/>
+            <Label fx:id="lblCompreTexto" text="Pasará a tu historial de compras." styleClass="ayuda" wrapText="true" minHeight="-Infinity"/>
+         </VBox>
+         <VBox fx:id="decisionDescartar" styleClass="decision" GridPane.columnIndex="1" GridPane.valignment="TOP">
+            <Button fx:id="btnDescartar" text="Descartar" onAction="#onDescartar"
+                    styleClass="boton, boton-descartar" maxWidth="Infinity"/>
+            <Label fx:id="lblDescartarTexto" text="Sumarás su tiempo a tus horas recuperadas." styleClass="ayuda" wrapText="true" minHeight="-Infinity"/>
+         </VBox>
+      </GridPane>
+   </VBox>
+
+   <!-- Descartados recientemente: el título y la frase a todo el ancho (así no quedan palabras sueltas en
+        una columna estrecha) y, debajo, los productos -->
+   <VBox fx:id="panelDescartados" styleClass="tarjeta, descartados">
+      <VBox styleClass="descartados-textos">
+         <Label text="Descartados recientemente" styleClass="titulo-seccion" wrapText="true" minHeight="-Infinity"/>
+         <Label fx:id="lblFrase" styleClass="frase-intencion, tono-positivo" wrapText="true" minHeight="-Infinity"/>
+      </VBox>
+      <!-- los productos descartados se añaden desde el controlador -->
+      <HBox fx:id="listaDescartados" spacing="24"/>
+   </VBox>
+</VBox>

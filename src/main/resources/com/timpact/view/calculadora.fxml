@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  calculadora.fxml · Pantalla Calculadora.
+  Estructura: cabecera · panel de entrada · estado vacío o panel del resultado · decisión.
+  Sin tarjetas dentro de tarjetas: el resultado es un solo panel (horas, días y equivalencia en
+  una fila de texto, impacto) y la decisión va debajo, agrupada con espacio y no con bordes.
+-->
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.shape.SVGPath?>
+<?import javafx.scene.shape.Rectangle?>
+<?import javafx.scene.Group?>
+<?import javafx.scene.control.ProgressBar?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.Tooltip?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.timpact.controller.CalculadoraController" styleClass="pantalla">
+
+   <!-- Cabecera -->
+   <VBox styleClass="cabecera">
+      <Label text="Calculadora de horas" styleClass="titulo-pagina"/>
+      <Label text="Escribe un precio y descubre cuántas horas de trabajo cuesta."
+             styleClass="subtitulo" wrapText="true" minHeight="-Infinity"/>
+   </VBox>
+
+   <!-- Entrada: producto, precio, categoría y Calcular (la acción principal de la pantalla) -->
+   <!-- Con la ventana estrecha pasa a dos filas: producto y precio; categoría y Calcular (CalculadoraController) -->
+   <GridPane fx:id="gridEntrada" styleClass="tarjeta, panel-entrada" hgap="12" vgap="4">
+      <columnConstraints>
+         <ColumnConstraints percentWidth="31"/>
+         <ColumnConstraints percentWidth="14"/>
+         <ColumnConstraints percentWidth="39"/>   <!-- categoría: desplegable + «Editar» -->
+         <ColumnConstraints percentWidth="16"/>   <!-- 16 %: con la ventana al mínimo, «Calcular» cabe entero -->
+      </columnConstraints>
+
+      <Label text="Producto" styleClass="etiqueta-campo" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+      <Label text="Precio (€)" styleClass="etiqueta-campo" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+      <Label fx:id="lblCampoCategoria" text="Categoría" styleClass="etiqueta-campo" GridPane.columnIndex="2" GridPane.rowIndex="0"/>
+
+      <TextField fx:id="txtProducto" promptText="Ej. Auriculares" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+      <TextField fx:id="txtPrecio" promptText="0,00" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+      <HBox fx:id="filaCategoria" styleClass="fila-categoria" GridPane.columnIndex="2" GridPane.rowIndex="1">
+         <ComboBox fx:id="cbCategoria" maxWidth="Infinity" minWidth="0" HBox.hgrow="ALWAYS"/>
+         <!-- «Añadir nueva…» está dentro del desplegable; aquí, solo «Editar», como enlace discreto -->
+         <Button fx:id="btnEditarCategorias" text="Editar" onAction="#onModificarCategorias" styleClass="enlace, enlace-pequeno" minWidth="-Infinity">
+            <tooltip><Tooltip text="Renombrar o eliminar categorías"/></tooltip>
+         </Button>
+      </HBox>
+      <Button fx:id="btnCalcular" text="Calcular" onAction="#onCalcular" styleClass="boton, boton-primario" defaultButton="true"
+              maxWidth="Infinity" GridPane.columnIndex="3" GridPane.rowIndex="1">
+         <tooltip><Tooltip text="Calcular (Enter)"/></tooltip>
+      </Button>
+
+      <Label fx:id="lblErrorProducto" styleClass="texto-error" wrapText="true" minHeight="-Infinity" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+      <Label fx:id="lblErrorPrecio" styleClass="texto-error" wrapText="true" minHeight="-Infinity" GridPane.columnIndex="1" GridPane.rowIndex="2" GridPane.columnSpan="2"/>
+   </GridPane>
+
+   <!-- Estado vacío (antes de calcular) -->
+   <VBox fx:id="panelVacio" styleClass="tarjeta, vacio">
+      <Label text="Aún no has calculado nada" styleClass="titulo-seccion"/>
+      <Label text="Escribe un producto y su precio, y pulsa Calcular." styleClass="explicacion"/>
+   </VBox>
+
+   <!-- Resultado del cálculo: las horas son la protagonista (68 px) -->
+   <VBox fx:id="panelResultado" styleClass="tarjeta, panel-resultado">
+      <!-- Una sola frase que se lee en horizontal, alineada por la línea base: «Esto te cuesta» +
+           las horas + «de tu trabajo». Si no cabe, baja un trozo entero: la cifra nunca se parte -->
+      <FlowPane styleClass="fila-resultado" hgap="12" rowValignment="BASELINE">
+         <Label text="Esto te cuesta" styleClass="resultado-texto"/>
+         <Label fx:id="lblTiempo" text="0 h" styleClass="dato, tono-marca, resultado-tiempo" minWidth="-Infinity"/>
+         <Label text="de tu trabajo" styleClass="resultado-texto"/>
+      </FlowPane>
+
+      <!-- Los días y la equivalencia concreta, dos frases con intención en una fila con un separador -->
+      <HBox styleClass="fila-equivalencias, franja-marca">
+         <VBox.margin><Insets top="12" bottom="12"/></VBox.margin>
+         <Label fx:id="lblDias" styleClass="frase-intencion, frase-destacada, tono-marca" minWidth="-Infinity"/>
+         <Region styleClass="separador-vertical" minWidth="-Infinity"/>
+         <Label fx:id="lblEquivalencia" styleClass="frase-intencion, frase-destacada, tono-marca" wrapText="true" minHeight="-Infinity"
+                HBox.hgrow="ALWAYS"/>
+      </HBox>
+
+      <HBox styleClass="fila-impacto">
+         <!-- «6 % de tu mes laboral»: el único sitio donde sale el porcentaje, en texto y sobre su barra -->
+         <Label fx:id="lblPorcentajeMes" styleClass="porcentaje-mes" minWidth="-Infinity"/>
+      </HBox>
+      <ProgressBar fx:id="barraMes" maxWidth="Infinity" progress="0"/>
+      <Label fx:id="lblExplicacion" styleClass="explicacion" wrapText="true" minHeight="-Infinity"/>
+      <!-- Con más de 10.000 €, una sugerencia en el aviso azul (no bloquea): «Es una compra grande…» -->
+      <HBox fx:id="avisoCompraGrande" styleClass="caja-info, aviso-compra-grande">
+         <VBox.margin><Insets top="12"/></VBox.margin>
+         <Group><Rectangle width="18" height="18" fill="TRANSPARENT"/>
+            <SVGPath styleClass="icono" content="M2.25 9a6.75 6.75 0 1 0 13.5 0a6.75 6.75 0 1 0-13.5 0M9 8.25v4.5M9 5.6v0.15"/></Group>
+         <Label fx:id="lblCompraGrande" styleClass="texto" wrapText="true" minHeight="-Infinity" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+      </HBox>
+   </VBox>
+
+   <!-- La decisión: la pregunta, el motivo y las tres decisiones.
+        Solo «Lo compro» va relleno; las otras dos, con el borde y el texto de su color. Debajo, su ayuda (solo hasta la primera
+        decisión; después, en el tooltip del botón). Agrupado con espacio, sin tarjetas -->
+   <VBox fx:id="panelReflexion" styleClass="seccion-decision">
+      <!-- 24 px por encima: el espacio entre secciones de .pantalla -->
+      <Label fx:id="lblPregunta" styleClass="frase-destacada, tono-marca" wrapText="true" minHeight="-Infinity"/>
+
+      <!-- «¿Por qué lo quieres?»: una píldora por motivo, de selección única y que se puede desmarcar,
+           y al final «+ Nueva» y «Editar», como las categorías (CalculadoraController). Se guarda con
+           «Lo compro» o con la lista de deseos -->
+      <VBox styleClass="motivos">
+         <Label text="¿Por qué lo quieres? (opcional)" styleClass="texto"/>
+         <FlowPane fx:id="filaMotivos" styleClass="filtros"/>
+      </VBox>
+
+      <GridPane styleClass="decisiones">
+         <columnConstraints>
+            <ColumnConstraints percentWidth="33.33"/>
+            <ColumnConstraints percentWidth="33.33"/>
+            <ColumnConstraints percentWidth="33.34"/>
+         </columnConstraints>
+         <VBox styleClass="decision" GridPane.columnIndex="0" GridPane.valignment="TOP">
+            <Button fx:id="btnComprar" text="Lo compro" onAction="#onLoCompro"
+                    styleClass="boton, boton-comprar" maxWidth="Infinity"/>
+            <Label fx:id="lblComprarTexto" text="Se añadirá a tu historial de compras." styleClass="ayuda" wrapText="true" minHeight="-Infinity"/>
+         </VBox>
+         <VBox styleClass="decision" GridPane.columnIndex="1" GridPane.valignment="TOP">
+            <Button fx:id="btnDesear" text="Añadir a la lista de deseos" onAction="#onLoPienso"
+                    styleClass="boton, boton-desear" maxWidth="Infinity"/>
+            <Label fx:id="lblDesearTexto" styleClass="ayuda" wrapText="true" minHeight="-Infinity"/>
+         </VBox>
+         <VBox styleClass="decision" GridPane.columnIndex="2" GridPane.valignment="TOP">
+            <Button fx:id="btnDescartar" text="Descartar" onAction="#onLoDejo"
+                    styleClass="boton, boton-descartar" maxWidth="Infinity"/>
+            <Label fx:id="lblDescartarTexto" styleClass="ayuda" wrapText="true" minHeight="-Infinity"/>
+         </VBox>
+      </GridPane>
+   </VBox>
+</VBox>

@@ -1,0 +1,66 @@
+/*
+   tema-oscuro.css: SOLO COLORES del tema oscuro (las reglas están en base.css).
+   Mismos papeles que tema-claro.css. Fondo casi negro (nunca #000) y superficies algo más claras:
+   así se distinguen los paneles sin sombras. El violeta de los deseos pendientes es un fondo
+   violeta oscuro apagado con el texto violeta claro.
+*/
+.root {
+    -c-fondo:           #121416;
+    -c-superficie:      #1B1E22;
+    -c-superficie-2:    #24282D;
+    -c-franja-marca:    #1C2A38;
+    -c-franja-marca-borde: #2E4357;
+    -c-franja-marca-separador: #5D86AD;
+    -c-franja-exito:    #1B2E24;
+    -c-franja-exito-borde: #2D4A3A;
+    -c-franja-exito-separador: #5A9C78;
+    -c-lateral:         #121416;
+    -c-suave:           #2A2F35;
+    -c-linea:           #353B42;
+    -c-texto:           #E9ECEF;
+    -c-texto-secundario: #CBD2DA;
+    -c-texto-suave:     #B4BCC5;
+    -c-placeholder:     #858E99;
+    -c-borde-campo:     #66717D;
+
+    -c-principal:       #7FB0D3;
+    -c-principal-hover: #A3C8E3;
+    -c-sobre-principal: #121416;
+    -c-nav-activo:      #22303C;
+    -c-fila-sel:        #22303C;
+    -c-fila-hover:      #23272C;
+    -c-halo:            rgba(127, 176, 211, 0.20);
+
+    -c-acento:          #D9955A;
+    -c-acento-texto:    #F0A05A;   /* gasto: naranja claro */
+    -c-deseo-fondo:     #3B2D57;
+    -c-deseo-texto:     #D8CCF2;
+    -c-deseo-icono:     #B9A3E3;
+    -c-pausa-pista:     #3A4350;
+    -c-pausa-relleno:   #B9A3E3;
+    -c-exito:           #6FCB9C;
+    -c-peligro:         #EE8F94;
+    -c-peligro-borde:   #9C5A5E;
+    -c-aviso-exito-fondo: #1A2733;
+    -c-aviso-error-fondo: #331D20;
+
+    /* gráfico de categorías: los mismos tonos, más claros, alternando claro y oscuro; el 6 es «Otras» */
+    -c-serie-1: #9CCBEB; -c-serie-2: #3C82B4; -c-serie-3: #6FD0C2;
+    -c-serie-4: #2E8C84; -c-serie-5: #B7C2CE; -c-serie-6: #7D8A98;
+
+    /* rellenos algo más claros que en el tema claro, para que se distingan de la tarjeta (3:1),
+       pero lo bastante oscuros para el texto blanco (4,5:1) */
+    -c-relleno-comprar:         #3A6E9C;  -c-relleno-comprar-hover:   #2F5F8A;
+    -c-relleno-desear:          #7B5CB3;  -c-relleno-desear-hover:    #6E4FA3;
+    -c-relleno-descartar:       #2F7D58;  -c-relleno-descartar-hover: #276A4A;
+    -c-sobre-relleno:           #FFFFFF;
+    -c-borde-boton:             #66717D;
+
+    /* Colores base de JavaFX: tablas, listas, desplegables y menús */
+    -fx-base:                     #1B1E22;
+    -fx-background:               #121416;
+    -fx-control-inner-background: #1B1E22;
+    -fx-accent:                   #7FB0D3;
+    -fx-focus-color:              #7FB0D3;
+    -fx-faint-focus-color:        transparent;
+}
