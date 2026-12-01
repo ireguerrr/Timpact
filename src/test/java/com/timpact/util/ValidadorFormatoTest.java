@@ -144,4 +144,12 @@ class ValidadorFormatoTest {
         assertEquals("0,01\u00A0€", Formato.importe(Validador.PRECIO_MINIMO));
         assertEquals("100.000.000\u00A0€", Formato.importe(Validador.PRECIO_MAXIMO));
     }
+    
+    @Test
+    void preparaElTextoParaBuscarSinTildesNiMayusculas() {
+        assertEquals("lampara", Formato.paraBuscar("  Lámpara "));
+        assertEquals("pinguino", Formato.paraBuscar("PINGÜINO"));
+        assertEquals("año", Formato.paraBuscar("AÑO"));
+        assertEquals("", Formato.paraBuscar(null));
+    }
 }
