@@ -10,6 +10,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 import java.util.Locale;
+import java.text.Normalizer;
 
 /**
  * Convierte números y fechas en textos bonitos para la pantalla (y al revés, en el caso de las fechas).
@@ -163,9 +164,16 @@ public class Formato {
         return formato.format(valor);
     }
 
-    /** El texto con la primera letra en mayúscula: «menos de 1 hora» -> «Menos de 1 hora». */
-    public static String conMayuscula(String texto) {
-        return texto == null || texto.isEmpty() ? texto : texto.substring(0, 1).toUpperCase(ES) + texto.substring(1);
+        /**
+     * El texto preparado para buscar: sin espacios a los lados, en minúsculas y sin tildes ni diéresis,
+     * para que «lampara» encuentre «Lámpara». La ñ se respeta: «ano» no encuentra «año».
+     */
+    public static String paraBuscar(String texto) {
+        if (texto == null) return "";
+        // NFD separa cada letra de su marca («á» pasa a «a» + tilde); se quitan las marcas, salvo la de la ñ
+        String sinTildes = Normalizer.normalize(texto.trim().toLowerCase(ES), Normalizer.Form.NFD)
+                .replaceAll("(?<!n)\\p{M}", "");
+        return Normalizer.normalize(sinTildes, Normalizer.Form.NFC);
     }
 
     /** Número con su palabra en singular o plural: (1, "compra", "compras") -> "1 compra". */
