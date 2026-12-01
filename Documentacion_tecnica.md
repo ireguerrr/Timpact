@@ -1,6 +1,6 @@
 # Timpact · Documentación técnica
 
-Este documento completa la [presentación del proyecto](../README.md) con el detalle técnico: reglas de negocio, privacidad, arquitectura, compilación, decisiones, sistema visual y pruebas. Corresponde a la versión 1.0.0.
+Este documento completa la [presentación del proyecto](README.md) con el detalle técnico: reglas de negocio, privacidad, arquitectura, compilación, decisiones, sistema visual y pruebas. Corresponde a la versión 1.0.0.
 
 ---
 
@@ -65,14 +65,14 @@ Los comentarios del código citan estas reglas por su código (por ejemplo, `// 
 
 ## Diagramas
 
-Los diagramas están en [`docs/Diagramas/`](Diagramas/), en formato draw.io (se abren en [app.diagrams.net](https://app.diagrams.net) o con draw.io de escritorio):
+Los diagramas están en [`docs/Diagramas/`](docs/Diagramas/), en formato draw.io (se abren en [app.diagrams.net](https://app.diagrams.net) o con draw.io de escritorio):
 
 | Diagrama | Archivo |
 |---|---|
-| Casos de uso (CU-01 a CU-10) | [`Diagrama_de_casos_de_uso.drawio`](Diagramas/Diagrama_de_casos_de_uso.drawio) |
-| Entidad-relación | [`Diagrama_ER.drawio`](Diagramas/Diagrama_ER.drawio) |
-| Clases por capas | [`Diagrama_de_clases.drawio`](Diagramas/Diagrama_de_clases.drawio) |
-| Arquitectura | [`Arquitectura_Timpact.drawio`](Diagramas/Arquitectura_Timpact.drawio) |
+| Casos de uso (CU-01 a CU-10) | [`Diagrama_de_casos_de_uso.drawio`](docs/Diagramas/Diagrama_de_casos_de_uso.drawio) |
+| Entidad-relación | [`Diagrama_ER.drawio`](docs/Diagramas/Diagrama_ER.drawio) |
+| Clases por capas | [`Diagrama_de_clases.drawio`](docs/Diagramas/Diagrama_de_clases.drawio) |
+| Arquitectura | [`Arquitectura_Timpact.drawio`](docs/Diagramas/Arquitectura_Timpact.drawio) |
 
 
 ## Privacidad, comprobada
@@ -154,11 +154,10 @@ Timpact/
 ├── pom.xml                        Configuración de Maven
 ├── mvnw, mvnw.cmd, .mvn/          Maven Wrapper: descarga Maven solo
 ├── README.md                      Presentación del proyecto
+├── Documentacion_tecnica.md       Este documento
 ├── LICENSE                        Licencia
 ├── THIRD-PARTY-NOTICES.md         Componentes de terceros y sus licencias
-├── docs/
-│   ├── README.md                  Este documento
-│   └── Diagramas/                 Diagramas en draw.io
+├── docs/Diagramas/                Diagramas en draw.io
 └── src/
     ├── main/java/com/timpact/
     │   ├── App.java               La aplicación JavaFX: prepara la base de datos y abre la ventana
@@ -189,7 +188,7 @@ Timpact/
 | `mvnw.cmd` | Maven Wrapper para Windows: el comando que se usa en este documento (`.\mvnw`). |
 | `.mvn/wrapper/maven-wrapper.properties` | Qué versión de Maven descarga el wrapper (3.9.9) y de dónde. |
 | `README.md` | La presentación del proyecto: qué es, cómo se usa y cómo se diseñó. |
-| `docs/README.md` | Este documento: la documentación técnica. |
+| `Documentacion_tecnica.md` | Este documento: la documentación técnica. |
 | `LICENSE` | La licencia de Timpact. |
 | `THIRD-PARTY-NOTICES.md` | Los componentes de terceros que lleva Timpact y sus licencias. |
 | `src/` | El código fuente, los recursos y las pruebas. |
@@ -566,7 +565,7 @@ Para pasar solo una prueba: `.\mvnw test "-Dtest=CalculadoraServiceTest"` (unita
 
 ## Componentes de terceros
 
-Timpact lleva dentro JavaFX 21.0.8 (GPLv2 con la Classpath Exception), SQLite JDBC 3.46.1.2 (Apache 2.0) con SQLite, y, en el ejecutable, el runtime de Java del JDK con el que se genera (Oracle No-Fee Terms and Conditions). Para compilar y probar usa JUnit, TestFX, Monocle, JaCoCo y plugins de Maven, y el Maven Wrapper (Apache 2.0). La lista completa, con versiones, licencias y enlaces, está en [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md).
+Timpact lleva dentro JavaFX 21.0.8 (GPLv2 con la Classpath Exception), SQLite JDBC 3.46.1.2 (Apache 2.0) con SQLite, y, en el ejecutable, el runtime de Java del JDK con el que se genera (Oracle No-Fee Terms and Conditions). Para compilar y probar usa JUnit, TestFX, Monocle, JaCoCo y plugins de Maven, y el Maven Wrapper (Apache 2.0). La lista completa, con versiones, licencias y enlaces, está en [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## Deuda técnica conocida
 
@@ -587,6 +586,7 @@ Timpact lleva dentro JavaFX 21.0.8 (GPLv2 con la Classpath Exception), SQLite JD
 - **Solo en español.**
 - **No probada con lector de pantalla** (ver [Accesibilidad](#accesibilidad)).
 - Un deseo descartado no se puede editar ni deshacer.
+- Mientras se arrastra el borde de la ventana, Windows puede enseñar un instante un fotograma sin actualizar (o negro en la parte nueva), sobre todo con el escalado al 150 %; no depende de Timpact.
 
 ## Preguntas frecuentes
 
@@ -646,6 +646,6 @@ No. Ver [Limitaciones conocidas](#limitaciones-conocidas).
 
 ## Licencia y autoría
 
-Todos los derechos reservados © 2026 Irene Guerrero Recio. Puedes usar Timpact libremente; para reutilizar o redistribuir el código, ponte en contacto con la autora. El texto completo está en [LICENSE](../LICENSE).
+Todos los derechos reservados © 2026 Irene Guerrero Recio. Puedes usar Timpact libremente; para reutilizar o redistribuir el código, ponte en contacto con la autora. El texto completo está en [LICENSE](LICENSE).
 
 Contacto: [LinkedIn](https://www.linkedin.com/in/ireneguerr)
