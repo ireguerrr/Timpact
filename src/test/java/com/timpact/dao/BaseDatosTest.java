@@ -198,6 +198,22 @@ public class BaseDatosTest {
         assertEquals("Rebaja 50% zapatillas", encontradas.get(0).getNombre());
     }
 
+        @Test
+    void laBusquedaNoDistingueTildesNiMayusculas() throws Exception {
+        int idPerfil = new PerfilDAO().obtener().getId();
+        CompraDAO dao = new CompraDAO();
+        dao.insertar(new Compra("Lámpara de pie", 40, LocalDate.now(), EstadoCompra.COMPRADA, 8.66, 277, null, 1, idPerfil));
+        dao.insertar(new Compra("Año nuevo", 20, LocalDate.now(), EstadoCompra.COMPRADA, 8.66, 139, null, 1, idPerfil));
+
+        for (String buscado : List.of("lampara", "LAMPARA", "Lámp", "LÁMPARA")) {
+            List<Compra> encontradas = dao.buscar(buscado, 0, EstadoCompra.COMPRADA);
+            assertEquals(1, encontradas.size(), buscado);
+            assertEquals("Lámpara de pie", encontradas.get(0).getNombre());
+        }
+        assertEquals(1, dao.buscar("AÑO", 0, EstadoCompra.COMPRADA).size(), "La ñ, con mayúscula o minúscula");
+        assertTrue(dao.buscar("ano", 0, EstadoCompra.COMPRADA).isEmpty(), "La ñ no es una n");
+    }
+    
     @Test
     void sumaLosMinutosEntreDosFechas() throws Exception {
         int idPerfil = new PerfilDAO().obtener().getId();
