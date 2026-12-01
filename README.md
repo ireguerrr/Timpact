@@ -23,7 +23,7 @@ Versión 1.0.0 · Creada por Irene Guerrero Recio · [Descargar la última versi
 11. [Limitaciones](#limitaciones)
 12. [Licencia](#licencia)
 
-La arquitectura, Maven, la generación del ejecutable, el sistema visual y todas las decisiones con su alternativa descartada están en la **[documentación técnica](docs/README.md)**.
+La arquitectura, Maven, la generación del ejecutable, el sistema visual y todas las decisiones con su alternativa descartada están en la **[documentación técnica](Documentacion_tecnica.md)**.
 
 ---
 
@@ -146,7 +146,7 @@ Algunas cosas que conviene saber:
 - No se tienen en cuenta las vacaciones: el resultado es orientativo.
 - Los importes se escriben con coma o con punto decimal, como mucho 2 decimales y sin puntos de miles (`1500`, `49,99`, `49.99`).
 
-Las reglas de negocio (RN-01 a RN-10) y los límites de cada campo están en la [documentación técnica](docs/README.md#reglas-de-negocio).
+Las reglas de negocio (RN-01 a RN-10) y los límites de cada campo están en la [documentación técnica](Documentacion_tecnica.md#reglas-de-negocio).
 
 ## Decisiones
 
@@ -161,7 +161,7 @@ Las reglas de negocio (RN-01 a RN-10) y los límites de cada campo están en la 
 
 En lo técnico: MVC + DAO con el SQL solo en los DAO, un `Launcher` que evita el error de módulos de JavaFX, compilación reproducible (mismo `.jar`, mismo SHA-256) y esquema de base de datos versionado con copia automática antes de actualizar.
 
-Todas las decisiones, con la alternativa descartada, están en la documentación técnica: [de producto](docs/README.md#decisiones-de-producto) y [técnicas](docs/README.md#decisiones-técnicas).
+Todas las decisiones, con la alternativa descartada, están en la documentación técnica: [de producto](Documentacion_tecnica.md#decisiones-de-producto) y [técnicas](Documentacion_tecnica.md#decisiones-técnicas).
 
 ## Privacidad
 
@@ -171,7 +171,7 @@ Guarda solo en tu equipo: la base de datos en `%USERPROFILE%\.timpact`, las pref
 
 **Para borrar tus datos:** Perfil → **Borrar todos mis datos…**. Para desinstalar del todo, borra también `%USERPROFILE%\.timpact` y las preferencias con `reg delete "HKCU\Software\JavaSoft\Prefs\com\timpact" /f`.
 
-El detalle de qué escribe, dónde y cómo comprobarlo está en la [documentación técnica](docs/README.md#privacidad-comprobada).
+El detalle de qué escribe, dónde y cómo comprobarlo está en la [documentación técnica](Documentacion_tecnica.md#privacidad-comprobada).
 
 ## Calidad y accesibilidad
 
@@ -193,7 +193,7 @@ Con Windows y el JDK 21, desde la carpeta del proyecto (no hace falta instalar M
 .\mvnw javafx:run      # arranca la app
 ```
 
-Maven desde cero, cómo generar el `.exe` y qué es cada carpeta están en la [documentación técnica](docs/README.md).
+Maven desde cero, cómo generar el `.exe` y qué es cada carpeta están en la [documentación técnica](Documentacion_tecnica.md).
 
 ## Limitaciones
 
@@ -202,7 +202,7 @@ Maven desde cero, cómo generar el `.exe` y qué es cada carpeta están en la [d
 - Ejecutable sin firma digital: SmartScreen avisa la primera vez.
 - Un deseo descartado no se puede editar ni deshacer.
 
-La lista completa y la deuda técnica conocida están en la [documentación técnica](docs/README.md#limitaciones-conocidas).
+La lista completa y la deuda técnica conocida están en la [documentación técnica](Documentacion_tecnica.md#limitaciones-conocidas).
 
 ## Licencia
 
