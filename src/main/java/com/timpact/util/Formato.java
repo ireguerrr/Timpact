@@ -164,6 +164,11 @@ public class Formato {
         return formato.format(valor);
     }
 
+        /** El texto con la primera letra en mayúscula: «menos de 1 hora» -> «Menos de 1 hora». */
+    public static String conMayuscula(String texto) {
+        return texto == null || texto.isEmpty() ? texto : texto.substring(0, 1).toUpperCase(ES) + texto.substring(1);
+    }
+    
         /**
      * El texto preparado para buscar: sin espacios a los lados, en minúsculas y sin tildes ni diéresis,
      * para que «lampara» encuentre «Lámpara». La ñ se respeta: «ano» no encuentra «año».
