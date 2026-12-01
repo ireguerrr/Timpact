@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import com.timpact.util.Formato;
 
 /**
  * Acceso a la tabla compra (compras, deseos y descartes) y consultas de las estadísticas.
@@ -59,19 +60,28 @@ public class CompraDAO {
         }
     }
 
-    /** Búsqueda por nombre + filtro por categoría (idCategoria = 0 -> todas), los más recientes primero. */
+       /**
+     * Búsqueda por nombre + filtro por categoría (idCategoria = 0 -> todas), los más recientes primero.
+     * El nombre se compara sin mayúsculas ni tildes (Formato.paraBuscar): «lampara» encuentra «Lámpara».
+     */
     public List<Compra> buscar(String texto, int idCategoria, EstadoCompra estado) throws SQLException {
         String sql = SELECT_CON_CATEGORIA
-                   + "WHERE c.estado = ? AND c.nombre LIKE ? ESCAPE '\\' AND (? = 0 OR c.id_categoria = ?) "
+                   + "WHERE c.estado = ? AND (? = 0 OR c.id_categoria = ?) "
                    + "ORDER BY c.fecha DESC, c.id DESC";
+        List<Compra> compras;
         try (Connection con = ConexionBD.getConexion();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, estado.name());
-            ps.setString(2, "%" + textoParaLike(texto) + "%");
+            ps.setInt(2, idCategoria);
             ps.setInt(3, idCategoria);
-            ps.setInt(4, idCategoria);
-            return leerLista(ps);
+            compras = leerLista(ps);
         }
+        // LIKE de SQLite solo ignora mayúsculas en letras sin tilde, así que el nombre se compara aquí
+        String buscado = Formato.paraBuscar(texto);
+        if (!buscado.isEmpty()) {
+            compras.removeIf(c -> !Formato.paraBuscar(c.getNombre()).contains(buscado));
+        }
+        return compras;
     }
 
     /** Todos los deseos, del más antiguo al más reciente: los primeros son los que antes están listos. */
