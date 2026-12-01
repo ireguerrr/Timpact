@@ -315,7 +315,7 @@ Los tiempos se midieron en el equipo de desarrollo, con las librerías ya descar
 |---|---|---|---|
 | `.\mvnw clean` | Borra `target/` | unos segundos | La carpeta `target/` desaparece |
 | `.\mvnw compile` | Copia los recursos y compila el código | unos segundos | `target/classes/` |
-| `.\mvnw test` | Compila y pasa las pruebas unitarias | unos 10 s | 338 pruebas, en `target/surefire-reports/` |
+| `.\mvnw test` | Compila y pasa las pruebas unitarias | unos 10 s | 340 pruebas, en `target/surefire-reports/` |
 | `.\mvnw package -DskipTests` | Compila y crea el `.jar` sin pasar pruebas | unos 10 s | `target/Timpact.jar` |
 | `.\mvnw clean verify` | Todo: compila, pasa las pruebas unitarias y de interfaz, crea el `.jar` y el informe de cobertura | unos 6 min y medio | `target/Timpact.jar` e informe en `target/site/jacoco/index.html` |
 | `.\mvnw javafx:run` | Arranca la app desde el código | unos segundos | La ventana de Timpact |
@@ -555,7 +555,7 @@ Nada es totalmente redondo, y no hay sombras, degradados ni brillos.
 
 ## Calidad y pruebas
 
-`.\mvnw clean verify` pasa **338 pruebas unitarias y 124 de interfaz**, sin fallos, y no da avisos del compilador con `-Xlint:all`. Las pruebas recorren el 89,9 % de las líneas, el 79,9 % de las ramas y el 94,4 % de los métodos (JaCoCo); lo que queda fuera es sobre todo el arranque (`App`, `Launcher`), el generador de iconos y algunas ramas de error. El informe queda en `target/site/jacoco/index.html`.
+`.\mvnw clean verify` pasa **340 pruebas unitarias y 124 de interfaz**, sin fallos, y no da avisos del compilador con `-Xlint:all`.
 
 - **Pruebas unitarias** (JUnit 5, clases `*Test`): cálculos, reglas de los servicios, frases, formato, validación, contraste de colores de los dos temas y la base de datos.
 - **Pruebas de interfaz** (TestFX, clases `*IT`): abren la aplicación sin ventana (Monocle) y la usan como lo haría una persona, en cada pantalla y en tamaños de ventana de 911 × 485 (un portátil de 1366 × 768 al 150 %) a 2560 × 1440. Solo funcionan en Windows.
@@ -588,8 +588,6 @@ Timpact lleva dentro JavaFX 21.0.8 (GPLv2 con la Classpath Exception), SQLite JD
 - **Solo en español.**
 - **No probada con lector de pantalla** (ver [Accesibilidad](#accesibilidad)).
 - Un deseo descartado no se puede editar ni deshacer.
-- La búsqueda de Compras distingue los acentos: «lampara» no encuentra «Lámpara».
-- Mientras se arrastra el borde de la ventana, Windows puede enseñar un instante un fotograma sin actualizar (o negro en la parte nueva), sobre todo con el escalado al 150 %; no depende de Timpact.
 
 ## Preguntas frecuentes
 
