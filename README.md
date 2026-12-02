@@ -4,11 +4,9 @@
 
 Timpact es una aplicación de escritorio para Windows que traduce el precio de lo que quieres comprar a las horas y minutos de trabajo que te cuesta pagarlo. Con esa cifra delante decides con calma: lo compras, lo dejas 72 horas en tu lista de deseos o lo descartas y recuperas ese tiempo. Funciona sin cuentas y sin conexión, y tus datos no salen de tu equipo.
 
-Versión 1.0.0 · Creada por Irene Guerrero Recio · [Descargar la última versión]
+Versión 1.0.0 · Creada por Irene Guerrero Recio · [Descargar la última versión](https://github.com/ireguerrr/Timpact/releases/latest)
 
 [English version](README.en.md) of this document.
-
-(https://github.com/ireguerrr/Timpact/releases/latest)
 
 Contacto: [LinkedIn](https://www.linkedin.com/in/ireneguerr)
 
