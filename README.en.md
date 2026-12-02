@@ -25,7 +25,8 @@ Version 1.0.0 · Created by Irene Guerrero Recio · [Download the latest release
 9. [Quality and accessibility](#quality-and-accessibility)
 10. [Tech stack and build](#tech-stack-and-build)
 11. [Limitations](#limitations)
-12. [License](#license)
+12. [What's next](#whats-next)
+13. [License](#license)
 
 Architecture, Maven, building the executable, the visual system and every decision with the alternative that was discarded are covered in the **[technical documentation](Technical_documentation.md)**.
 
@@ -207,6 +208,10 @@ Maven from scratch, how to build the `.exe` and what each folder contains are in
 - A discarded wish can't be edited or undone.
 
 The full list and known technical debt are in the [technical documentation](Technical_documentation.md#known-limitations).
+
+## What's next
+
+Timpact started as a desktop app, but purchase decisions usually happen with a phone in hand. That's why I'd like to bring it to mobile in the future.
 
 ## License
 
