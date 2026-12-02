@@ -4,7 +4,13 @@
 
 Timpact es una aplicación de escritorio para Windows que traduce el precio de lo que quieres comprar a las horas y minutos de trabajo que te cuesta pagarlo. Con esa cifra delante decides con calma: lo compras, lo dejas 72 horas en tu lista de deseos o lo descartas y recuperas ese tiempo. Funciona sin cuentas y sin conexión, y tus datos no salen de tu equipo.
 
-Versión 1.0.0 · Creada por Irene Guerrero Recio · [Descargar la última versión](https://github.com/ireguerrr/Timpact/releases/latest) · Contacto: [LinkedIn](https://www.linkedin.com/in/ireneguerr)
+Versión 1.0.0 · Creada por Irene Guerrero Recio · [Descargar la última versión]
+
+[English version](README.en.md) of this document.
+
+(https://github.com/ireguerrr/Timpact/releases/latest)
+
+Contacto: [LinkedIn](https://www.linkedin.com/in/ireneguerr)
 
 ---
 
@@ -203,6 +209,10 @@ Maven desde cero, cómo generar el `.exe` y qué es cada carpeta están en la [d
 - Un deseo descartado no se puede editar ni deshacer.
 
 La lista completa y la deuda técnica conocida están en la [documentación técnica](Documentacion_tecnica.md#limitaciones-conocidas).
+
+## Próximos pasos
+
+Timpact nació como app de escritorio, pero el momento de decidir una compra suele llegar con el móvil en la mano. Por eso me gustaría llevarla a móvil en el futuro.
 
 ## Licencia
 
