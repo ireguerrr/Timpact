@@ -2,6 +2,8 @@
 
 Este documento completa la [presentación del proyecto](README.md) con el detalle técnico: reglas de negocio, privacidad, arquitectura, compilación, decisiones, sistema visual y pruebas. Corresponde a la versión 1.0.0.
 
+[English version](Technical_documentation.md) of this document.
+
 ---
 
 ## Contenido
